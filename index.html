@@ -177,31 +177,30 @@
   .lki b { display: block; margin-top: .5rem; font: 700 1.08rem/1 var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--bone); }
   .lki p { margin-top: .42rem; font-size: .74rem; line-height: 1.5; }
 
-  /* preset categories */
-  .cats { display: grid; grid-template-columns: repeat(12, 1fr); gap: .8rem; margin-top: 2.4rem; }
-  .cc { grid-column: span 4; display: flex; flex-direction: column; background: var(--soot); outline: 1px solid var(--line); outline-offset: -1px;
-        border-radius: .55rem; overflow: hidden; transition: outline-color .3s ease; }
-  .cc:hover { outline-color: rgba(255, 90, 20, .45); }
-  .cc.sm { grid-column: span 3; }
-  .cc .media { border: 0; border-radius: 0; box-shadow: none; aspect-ratio: 4 / 3; }
-  .cc .meta { padding: .95rem 1.05rem 1.1rem; }
-  .cc .ch b { display: block; font: 700 2.3rem/1 var(--display); color: var(--ember); }
-  .cc.sm .ch b { font-size: 1.95rem; }
-  .cc h3 { font-size: 1rem; letter-spacing: .1em; margin-top: .35rem; }
-  .cc .ch small { font: 600 .56rem/1 var(--display); letter-spacing: .2em; color: var(--dim); margin-left: .45rem; vertical-align: .35rem; }
-  .cc p { margin-top: .5rem; font-size: .74rem; line-height: 1.5; }
-  .cc p em { font-style: normal; color: var(--dim); }
 
-  .marquee { margin: 2.6rem -3rem 0; padding: 1rem 0; box-shadow: inset 0 1px 0 var(--line), inset 0 -1px 0 var(--line); overflow: hidden;
-             -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
-  .mq { white-space: nowrap; overflow: hidden; }
-  .mq + .mq { margin-top: .6rem; }
-  .mq-t { display: inline-block; animation: mq 150s linear infinite; }
-  .mq.rev .mq-t { animation-direction: reverse; animation-duration: 170s; }
-  .mq-t span { font: 600 .92rem/1.2 var(--display); letter-spacing: .14em; text-transform: uppercase; color: rgba(244, 236, 226, .5); }
-  .mq-t span::after { content: ""; display: inline-block; width: .3rem; height: .3rem; margin: 0 1.05rem; border-radius: 50%; background: var(--ember); vertical-align: .2rem; }
-  .mq.rev .mq-t span { color: rgba(244, 236, 226, .32); }
-  @keyframes mq { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  /* every preset: the add-on's own gallery previews, one strip of frames per preset (previews/<KEY>.webp), played with
+     steps() at the gallery's 10 frames a second; the list between the presets:start and presets:end marks is written
+     by build_listing.mjs */
+  .pvc { margin-top: 2.1rem; }
+  .lead + .pvc { margin-top: 2.5rem; }
+  .pvc-h { display: flex; align-items: baseline; gap: .7rem; padding-bottom: .55rem; box-shadow: inset 0 -1px 0 var(--line2); }
+  .pvc-h h3 { font-size: 1.08rem; letter-spacing: .12em; }
+  .pvc-h b { font: 700 1.08rem/1 var(--display); color: var(--ember); }
+  .pvc-n { margin-top: .55rem; font-size: .74rem; color: var(--dim); }
+  /* nine tiles a row: (46rem - 8 gaps of .45rem) / 9 = 4.711rem wide, 3.926rem high at the previews' 6:5 */
+  .pvg { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: .75rem .45rem; margin-top: .9rem; }
+  .pv { min-width: 0; }
+  .pvi { height: 3.926rem; border-radius: .25rem; background: #181818 0 0 / 1200% 100% no-repeat;
+         animation: pvs 1.2s steps(12) infinite paused; }
+  .pv.n11 .pvi { background-size: 1100% 100%; animation: pvs11 1.1s steps(11) infinite paused; }
+  .pvi.on { animation-play-state: running !important; }
+  .pv:nth-child(6n+2) .pvi { animation-delay: -.5s; } .pv:nth-child(6n+3) .pvi { animation-delay: -.2s; }
+  .pv:nth-child(6n+4) .pvi { animation-delay: -.9s; } .pv:nth-child(6n+5) .pvi { animation-delay: -.4s; }
+  .pv:nth-child(6n) .pvi { animation-delay: -.7s; }
+  @keyframes pvs { to { background-position: 109.0909% 0; } }
+  @keyframes pvs11 { to { background-position: 110% 0; } }
+  .pv figcaption { margin-top: .3rem; height: 1.4rem; overflow: hidden; font: 600 .58rem/1.2 var(--display); letter-spacing: .05em;
+                   text-transform: uppercase; color: rgba(244, 236, 226, .74); }
 
   /* film */
   .film { position: relative; aspect-ratio: 16 / 9; margin-top: 2.2rem; border-radius: .55rem; overflow: hidden; cursor: pointer;
@@ -357,6 +356,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation: none !important; }
+    .pvi { background-position: 63.6364% 0; } .pv.n11 .pvi { background-position: 70% 0; }
     .flip { background-position: 57.1429% 57.1429%; }
   }
 </style>
@@ -494,49 +494,221 @@
       <div class="lki"><i>08</i><b>Blast</b><p>Fireballs in heavy, crisp smoke: pale grey-brown where it has cooled, dark brown where it is hot.</p></div>
     </div>
     <!-- looks:end -->
-    <p class="note">Every preset starts on the look that suits it best, and its gallery preview shows that look. Inferno, the look most explosions start on, is the one on the Missile Strike in the preset library below.</p>
+    <p class="note">Every preset starts on the look that suits it best, and its gallery preview shows that look. Inferno, the look most explosions start on, shows on their previews in the preset library below.</p>
   </section>
 
   <section class="sec band" id="presets">
     <div class="kick"><i>03</i>Preset library</div>
     <h2>169 presets.<br><em>Hover to watch, click to play.</em></h2>
     <p class="lead">Every preset sizes its own domain, resolution and frame range, so the effect stays inside its box. Click once and it plays, framed in your view; click another and it takes its place. <strong>Delete</strong> removes an effect and leaves your own objects alone.</p>
-    <div class="cats">
-      <article class="cc">
-        <div class="media"><video data-src="media/fire.mp4" poster="images/fire_poster.jpg" muted loop playsinline preload="none" aria-label="The Wildfire preset at Ultra quality"></video><span class="cap">Wildfire · Combust look · Ultra</span></div>
-        <div class="meta"><div class="ch"><b>34</b><h3>Fire</h3></div><p>Campfire, candle, torch, fireplace, wildfire, wall of fire, Molotov cocktail, burning tree and more.</p></div>
-      </article>
-      <article class="cc">
-        <div class="media"><video data-src="media/explosions.mp4" poster="images/explosions_poster.jpg" muted loop playsinline preload="none" aria-label="The Missile Strike preset at Ultra quality"></video><span class="cap">Missile Strike · Inferno look · Ultra</span></div>
-        <div class="meta"><div class="ch"><b>38</b><h3>Explosions</h3></div><p>Grenade, C4, TNT, artillery and missile strikes, napalm, mushroom cloud, building implosion and more.</p></div>
-      </article>
-      <article class="cc">
-        <div class="media"><video data-src="media/smoke.mp4" poster="images/smoke_poster.jpg" muted loop playsinline preload="none" aria-label="The Smoke Plume preset"></video><span class="cap">Smoke Plume · Daylight look</span></div>
-        <div class="meta"><div class="ch"><b>28</b><h3>Smoke &amp; Dust</h3></div><p>Smoke column, black smoke, steam, incense, volcano ash, sandstorm, fog machine, snow avalanche and more.</p></div>
-      </article>
-      <article class="cc sm">
-        <div class="media"><video data-src="media/clouds.mp4" poster="images/clouds_poster.jpg" muted loop playsinline preload="none" aria-label="The Crisp Cumulus preset"></video><span class="cap">Crisp Cumulus</span></div>
-        <div class="meta"><div class="ch"><b>12</b><h3>Clouds</h3></div><p>Cumulus, cumulonimbus, cirrus, fog bank, storm front, sea of clouds, contrail.</p></div>
-      </article>
-      <article class="cc sm">
-        <div class="media"><video data-src="media/jets.mp4" poster="images/jets_poster.jpg" muted loop playsinline preload="none" aria-label="The Tornado preset"></video><span class="cap">Tornado</span></div>
-        <div class="meta"><div class="ch"><b>12</b><h3>Jets &amp; Vortices</h3></div><p>Flamethrower, rocket and jet engines, afterburner, tornado, fire tornado, waterspout.</p></div>
-      </article>
-      <article class="cc sm">
-        <div class="media"><video data-src="media/magic.mp4" poster="images/magic_poster.jpg" muted loop playsinline preload="none" aria-label="The Magic Portal preset"></video><span class="cap">Magic Portal</span></div>
-        <div class="meta"><div class="ch"><b>18</b><h3>Magic</h3></div><p>Colored fires, soul flame, magic portal, energy blast, plasma burst, frost breath, poison cloud.</p></div>
-      </article>
-      <article class="cc sm">
-        <div class="media"><video data-src="media/liquids.mp4" poster="images/liquids_poster.jpg" muted loop playsinline preload="none" aria-label="The Lava Fountain preset"></video><span class="cap">Lava Fountain</span></div>
-        <div class="meta"><div class="ch"><b>27</b><h3>Liquids</h3></div><p>Ink in water, pours, waterfall, geyser, dam break, honey, lava. <em>Imitated with a heavy fluid: no free surface or droplets.</em></p></div>
-      </article>
+    <!-- presets:start -->
+    <div class="pvc">
+      <div class="pvc-h"><h3>Fire</h3><b>34</b></div>
+      <div class="pvg">
+        <figure class="pv"><div class="pvi" data-bg="previews/FIRE.webp"></div><figcaption>Campfire</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/TORCH.webp"></div><figcaption>Torch</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/BONFIRE.webp"></div><figcaption>Bonfire</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/WINDY_FIRE.webp"></div><figcaption>Windy Fire</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/CANDLE.webp"></div><figcaption>Candle</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/MATCH.webp"></div><figcaption>Match</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/BRAZIER.webp"></div><figcaption>Brazier</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/FIRE_PLUME.webp"></div><figcaption>Fire Plume</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/FUEL_FIRE.webp"></div><figcaption>Fuel Fire</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/VEHICLE_FIRE.webp"></div><figcaption>Vehicle Fire</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/AIRCRAFT_FIRE.webp"></div><figcaption>Aircraft Fire</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/HOUSE_FIRE.webp"></div><figcaption>House Fire</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/INDOOR_FIRE.webp"></div><figcaption>Indoor Fire</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/WILDFIRE.webp"></div><figcaption>Wildfire</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/DEBRIS_FIRE.webp"></div><figcaption>Debris Fire</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/FIRE_RING.webp"></div><figcaption>Fire Ring</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/FIRE_BURST.webp"></div><figcaption>Fire Burst</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/FIRE_SHOCKWAVE.webp"></div><figcaption>Fire Shockwave</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/GAS_BURNER.webp"></div><figcaption>Gas Burner</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/FIREPLACE.webp"></div><figcaption>Fireplace</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/LIGHTER.webp"></div><figcaption>Lighter</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/BARREL_FIRE.webp"></div><figcaption>Barrel Fire</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/FIRE_WALL.webp"></div><figcaption>Wall Of Fire</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/ROAD_FLARE.webp"></div><figcaption>Road Flare</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/MOLOTOV.webp"></div><figcaption>Molotov Cocktail</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/BURNING_TREE.webp"></div><figcaption>Burning Tree</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/FALLING_WRECK.webp"></div><figcaption>Falling Wreck</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/BURNING_SHELL.webp"></div><figcaption>Burning Shell</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/FADING_WALL.webp"></div><figcaption>Fading Fire Wall</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/FLAME_RAIL.webp"></div><figcaption>Flame Rail</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/BURN_OFF.webp"></div><figcaption>Burn Off</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/CUTAWAY_FIRE.webp"></div><figcaption>Cutaway Fire</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/EMBER_FIRE.webp"></div><figcaption>Ember Fire</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/GRINDER_SPARKS.webp"></div><figcaption>Grinder Sparks</figcaption></figure>
+      </div>
     </div>
-    <div class="marquee">
-      <p class="sr">All 169 presets: Campfire, Torch, Bonfire, Windy Fire, Candle, Match, Brazier, Fire Plume, Fuel Fire, Vehicle Fire, Aircraft Fire, House Fire, Indoor Fire, Wildfire, Debris Fire, Fire Ring, Fire Burst, Fire Shockwave, Gas Burner, Fireplace, Lighter, Barrel Fire, Wall Of Fire, Road Flare, Molotov Cocktail, Burning Tree, Falling Wreck, Burning Shell, Fading Fire Wall, Flame Rail, Burn Off, Cutaway Fire, Ember Fire, Grinder Sparks, Fireball, Explosion, Mushroom Cloud, Grenade, C4, Semtex, TNT, Gunpowder, Nitroglycerine, Anti-Personnel Mine, Anti-Tank Mine, Artillery Strike, Missile Strike, Tank Explosion, Munitions Cook-Off, Hollywood Explosion, Mid-Air Explosion, Gasoline Explosion, Grease Fireball, Jet Fuel Explosion, House Explosion, Plane Explosion, Industrial Explosion, Nuclear Blast (Earth), Nuclear Blast (Water), Building Implosion, Dynamite, Car Bomb, Napalm Strike, Fuel Tank Blast, Oil Barrel, Grain Dust Explosion, Pyroclastic Flow, Carved Blast, Pixel Blast, Debris Blast, Firework Shell, Cinematic Blast, Cumulus Cloud, Cumulonimbus, Cirrus Cloud, Aircraft Contrail, Stratus Layer, Fog Bank, Storm Front, Sea Of Clouds, Eroded Cloud, Crisp Cumulus, Billow Fog, Lit Thunderhead, Smoke Column, Black Smoke, Steam, Smoke Grenade, Dust Impact, Industrial Chimney, Smoke Plume, Cigarette Smoke, Ground Fog, Dust Shockwave, Incense, Steam Vent, Exhaust Fumes, Volcano Ash Plume, Sandstorm, Colored Smoke, Fog Machine, Dry Ice Fog, Snow Avalanche, Clear Bubble, Steam Pipe, Guided Smoke, Churning Plume, Toxic Smog, Mixing Smoke, Stage Beams, Studio Smoke, Ash Fall, Flamethrower, Rocket Engine, Tornado, Dust Devil, Jet Engine, Afterburner, Fire Tornado, Waterspout, Steam Jet, Streak Jet, Meteor, Ember Tornado, Blue Fire, Green Fire, Purple Fire, Magic Portal, Energy Blast, Poison Cloud, Cyan Fire, Pink Fire, Golden Fire, Soul Flame, Dark Energy, Frost Breath, Plasma Burst, Toxic Blast, Morphing Orb, Spiral Flame, Frost Fire, Fairy Dust, Ink Drop, Blue Ink, Blood In Water, Milk In Water, Green Dye, Ink Stream, Water Pour, Tap Water, Waterfall, Fountain, Geyser, Water Jet, Water Splash, Dam Break, Wave Surge, Honey Pour, Oil Pour, Paint Pour, Milk Pour, Chocolate Pour, Slime, Mud Flow, Lava Flow, Lava Pour, Lava Fountain, Molten Metal, Paint Swirl.</p>
-      <div class="mq" aria-hidden="true"><div class="mq-t"><span>Campfire</span><span>Torch</span><span>Bonfire</span><span>Windy Fire</span><span>Candle</span><span>Match</span><span>Brazier</span><span>Fire Plume</span><span>Fuel Fire</span><span>Vehicle Fire</span><span>Aircraft Fire</span><span>House Fire</span><span>Indoor Fire</span><span>Wildfire</span><span>Debris Fire</span><span>Fire Ring</span><span>Fire Burst</span><span>Fire Shockwave</span><span>Gas Burner</span><span>Fireplace</span><span>Lighter</span><span>Barrel Fire</span><span>Wall Of Fire</span><span>Road Flare</span><span>Molotov Cocktail</span><span>Burning Tree</span><span>Falling Wreck</span><span>Burning Shell</span><span>Fading Fire Wall</span><span>Flame Rail</span><span>Burn Off</span><span>Cutaway Fire</span><span>Ember Fire</span><span>Grinder Sparks</span><span>Fireball</span><span>Explosion</span><span>Mushroom Cloud</span><span>Grenade</span><span>C4</span><span>Semtex</span><span>TNT</span><span>Gunpowder</span><span>Nitroglycerine</span><span>Anti-Personnel Mine</span><span>Anti-Tank Mine</span><span>Artillery Strike</span><span>Missile Strike</span><span>Tank Explosion</span><span>Munitions Cook-Off</span><span>Hollywood Explosion</span><span>Mid-Air Explosion</span><span>Gasoline Explosion</span><span>Grease Fireball</span><span>Jet Fuel Explosion</span><span>House Explosion</span><span>Plane Explosion</span><span>Industrial Explosion</span><span>Nuclear Blast (Earth)</span><span>Nuclear Blast (Water)</span><span>Building Implosion</span><span>Dynamite</span><span>Car Bomb</span><span>Napalm Strike</span><span>Fuel Tank Blast</span><span>Oil Barrel</span><span>Grain Dust Explosion</span><span>Pyroclastic Flow</span><span>Carved Blast</span><span>Pixel Blast</span><span>Debris Blast</span><span>Firework Shell</span><span>Cinematic Blast</span><span>Cumulus Cloud</span><span>Cumulonimbus</span><span>Cirrus Cloud</span><span>Aircraft Contrail</span><span>Stratus Layer</span><span>Fog Bank</span><span>Storm Front</span><span>Sea Of Clouds</span><span>Eroded Cloud</span><span>Crisp Cumulus</span><span>Billow Fog</span><span>Lit Thunderhead</span><span>Campfire</span><span>Torch</span><span>Bonfire</span><span>Windy Fire</span><span>Candle</span><span>Match</span><span>Brazier</span><span>Fire Plume</span><span>Fuel Fire</span><span>Vehicle Fire</span><span>Aircraft Fire</span><span>House Fire</span><span>Indoor Fire</span><span>Wildfire</span><span>Debris Fire</span><span>Fire Ring</span><span>Fire Burst</span><span>Fire Shockwave</span><span>Gas Burner</span><span>Fireplace</span><span>Lighter</span><span>Barrel Fire</span><span>Wall Of Fire</span><span>Road Flare</span><span>Molotov Cocktail</span><span>Burning Tree</span><span>Falling Wreck</span><span>Burning Shell</span><span>Fading Fire Wall</span><span>Flame Rail</span><span>Burn Off</span><span>Cutaway Fire</span><span>Ember Fire</span><span>Grinder Sparks</span><span>Fireball</span><span>Explosion</span><span>Mushroom Cloud</span><span>Grenade</span><span>C4</span><span>Semtex</span><span>TNT</span><span>Gunpowder</span><span>Nitroglycerine</span><span>Anti-Personnel Mine</span><span>Anti-Tank Mine</span><span>Artillery Strike</span><span>Missile Strike</span><span>Tank Explosion</span><span>Munitions Cook-Off</span><span>Hollywood Explosion</span><span>Mid-Air Explosion</span><span>Gasoline Explosion</span><span>Grease Fireball</span><span>Jet Fuel Explosion</span><span>House Explosion</span><span>Plane Explosion</span><span>Industrial Explosion</span><span>Nuclear Blast (Earth)</span><span>Nuclear Blast (Water)</span><span>Building Implosion</span><span>Dynamite</span><span>Car Bomb</span><span>Napalm Strike</span><span>Fuel Tank Blast</span><span>Oil Barrel</span><span>Grain Dust Explosion</span><span>Pyroclastic Flow</span><span>Carved Blast</span><span>Pixel Blast</span><span>Debris Blast</span><span>Firework Shell</span><span>Cinematic Blast</span><span>Cumulus Cloud</span><span>Cumulonimbus</span><span>Cirrus Cloud</span><span>Aircraft Contrail</span><span>Stratus Layer</span><span>Fog Bank</span><span>Storm Front</span><span>Sea Of Clouds</span><span>Eroded Cloud</span><span>Crisp Cumulus</span><span>Billow Fog</span><span>Lit Thunderhead</span></div></div>
-      <div class="mq rev" aria-hidden="true"><div class="mq-t"><span>Smoke Column</span><span>Black Smoke</span><span>Steam</span><span>Smoke Grenade</span><span>Dust Impact</span><span>Industrial Chimney</span><span>Smoke Plume</span><span>Cigarette Smoke</span><span>Ground Fog</span><span>Dust Shockwave</span><span>Incense</span><span>Steam Vent</span><span>Exhaust Fumes</span><span>Volcano Ash Plume</span><span>Sandstorm</span><span>Colored Smoke</span><span>Fog Machine</span><span>Dry Ice Fog</span><span>Snow Avalanche</span><span>Clear Bubble</span><span>Steam Pipe</span><span>Guided Smoke</span><span>Churning Plume</span><span>Toxic Smog</span><span>Mixing Smoke</span><span>Stage Beams</span><span>Studio Smoke</span><span>Ash Fall</span><span>Flamethrower</span><span>Rocket Engine</span><span>Tornado</span><span>Dust Devil</span><span>Jet Engine</span><span>Afterburner</span><span>Fire Tornado</span><span>Waterspout</span><span>Steam Jet</span><span>Streak Jet</span><span>Meteor</span><span>Ember Tornado</span><span>Blue Fire</span><span>Green Fire</span><span>Purple Fire</span><span>Magic Portal</span><span>Energy Blast</span><span>Poison Cloud</span><span>Cyan Fire</span><span>Pink Fire</span><span>Golden Fire</span><span>Soul Flame</span><span>Dark Energy</span><span>Frost Breath</span><span>Plasma Burst</span><span>Toxic Blast</span><span>Morphing Orb</span><span>Spiral Flame</span><span>Frost Fire</span><span>Fairy Dust</span><span>Ink Drop</span><span>Blue Ink</span><span>Blood In Water</span><span>Milk In Water</span><span>Green Dye</span><span>Ink Stream</span><span>Water Pour</span><span>Tap Water</span><span>Waterfall</span><span>Fountain</span><span>Geyser</span><span>Water Jet</span><span>Water Splash</span><span>Dam Break</span><span>Wave Surge</span><span>Honey Pour</span><span>Oil Pour</span><span>Paint Pour</span><span>Milk Pour</span><span>Chocolate Pour</span><span>Slime</span><span>Mud Flow</span><span>Lava Flow</span><span>Lava Pour</span><span>Lava Fountain</span><span>Molten Metal</span><span>Paint Swirl</span><span>Smoke Column</span><span>Black Smoke</span><span>Steam</span><span>Smoke Grenade</span><span>Dust Impact</span><span>Industrial Chimney</span><span>Smoke Plume</span><span>Cigarette Smoke</span><span>Ground Fog</span><span>Dust Shockwave</span><span>Incense</span><span>Steam Vent</span><span>Exhaust Fumes</span><span>Volcano Ash Plume</span><span>Sandstorm</span><span>Colored Smoke</span><span>Fog Machine</span><span>Dry Ice Fog</span><span>Snow Avalanche</span><span>Clear Bubble</span><span>Steam Pipe</span><span>Guided Smoke</span><span>Churning Plume</span><span>Toxic Smog</span><span>Mixing Smoke</span><span>Stage Beams</span><span>Studio Smoke</span><span>Ash Fall</span><span>Flamethrower</span><span>Rocket Engine</span><span>Tornado</span><span>Dust Devil</span><span>Jet Engine</span><span>Afterburner</span><span>Fire Tornado</span><span>Waterspout</span><span>Steam Jet</span><span>Streak Jet</span><span>Meteor</span><span>Ember Tornado</span><span>Blue Fire</span><span>Green Fire</span><span>Purple Fire</span><span>Magic Portal</span><span>Energy Blast</span><span>Poison Cloud</span><span>Cyan Fire</span><span>Pink Fire</span><span>Golden Fire</span><span>Soul Flame</span><span>Dark Energy</span><span>Frost Breath</span><span>Plasma Burst</span><span>Toxic Blast</span><span>Morphing Orb</span><span>Spiral Flame</span><span>Frost Fire</span><span>Fairy Dust</span><span>Ink Drop</span><span>Blue Ink</span><span>Blood In Water</span><span>Milk In Water</span><span>Green Dye</span><span>Ink Stream</span><span>Water Pour</span><span>Tap Water</span><span>Waterfall</span><span>Fountain</span><span>Geyser</span><span>Water Jet</span><span>Water Splash</span><span>Dam Break</span><span>Wave Surge</span><span>Honey Pour</span><span>Oil Pour</span><span>Paint Pour</span><span>Milk Pour</span><span>Chocolate Pour</span><span>Slime</span><span>Mud Flow</span><span>Lava Flow</span><span>Lava Pour</span><span>Lava Fountain</span><span>Molten Metal</span><span>Paint Swirl</span></div></div>
+    <div class="pvc">
+      <div class="pvc-h"><h3>Explosions</h3><b>38</b></div>
+      <div class="pvg">
+        <figure class="pv"><div class="pvi" data-bg="previews/FIREBALL.webp"></div><figcaption>Fireball</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/EXPLOSION.webp"></div><figcaption>Explosion</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/MUSHROOM.webp"></div><figcaption>Mushroom Cloud</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/GRENADE.webp"></div><figcaption>Grenade</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/C4.webp"></div><figcaption>C4</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/SEMTEX.webp"></div><figcaption>Semtex</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/TNT.webp"></div><figcaption>TNT</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/GUNPOWDER.webp"></div><figcaption>Gunpowder</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/NITRO.webp"></div><figcaption>Nitroglycerine</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/AP_MINE.webp"></div><figcaption>Anti-Personnel Mine</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/AT_MINE.webp"></div><figcaption>Anti-Tank Mine</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/ARTILLERY.webp"></div><figcaption>Artillery Strike</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/MISSILE.webp"></div><figcaption>Missile Strike</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/TANK.webp"></div><figcaption>Tank Explosion</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/MUNITIONS.webp"></div><figcaption>Munitions Cook-Off</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/HOLLYWOOD.webp"></div><figcaption>Hollywood Explosion</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/MID_AIR.webp"></div><figcaption>Mid-Air Explosion</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/GASOLINE.webp"></div><figcaption>Gasoline Explosion</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/GREASE.webp"></div><figcaption>Grease Fireball</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/JET_FUEL.webp"></div><figcaption>Jet Fuel Explosion</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/HOUSE_EXPLOSION.webp"></div><figcaption>House Explosion</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/PLANE_EXPLOSION.webp"></div><figcaption>Plane Explosion</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/INDUSTRIAL.webp"></div><figcaption>Industrial Explosion</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/NUKE_EARTH.webp"></div><figcaption>Nuclear Blast (Earth)</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/NUKE_WATER.webp"></div><figcaption>Nuclear Blast (Water)</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/IMPLOSION.webp"></div><figcaption>Building Implosion</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/DYNAMITE.webp"></div><figcaption>Dynamite</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/CAR_BOMB.webp"></div><figcaption>Car Bomb</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/NAPALM.webp"></div><figcaption>Napalm Strike</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/FUEL_TANK.webp"></div><figcaption>Fuel Tank Blast</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/BARREL_BLAST.webp"></div><figcaption>Oil Barrel</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/DUST_BLAST.webp"></div><figcaption>Grain Dust Explosion</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/PYROCLASTIC.webp"></div><figcaption>Pyroclastic Flow</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/CARVED_BLAST.webp"></div><figcaption>Carved Blast</figcaption></figure>
+        <figure class="pv n11"><div class="pvi" data-bg="previews/PIXEL_BLAST.webp"></div><figcaption>Pixel Blast</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/DEBRIS_BLAST.webp"></div><figcaption>Debris Blast</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/FIREWORK_SHELL.webp"></div><figcaption>Firework Shell</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/CINEMATIC_BLAST.webp"></div><figcaption>Cinematic Blast</figcaption></figure>
+      </div>
     </div>
-    <p class="note">Every loop and still on this page is the add-on drawing in Blender's own viewport. Ultra marks presets at the Ultra quality setting; several loops run at a Time Scale of 0.2 to 0.5, for slow motion.</p>
+    <div class="pvc">
+      <div class="pvc-h"><h3>Smoke &amp; Dust</h3><b>28</b></div>
+      <div class="pvg">
+        <figure class="pv"><div class="pvi" data-bg="previews/SMOKE.webp"></div><figcaption>Smoke Column</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/BLACK_SMOKE.webp"></div><figcaption>Black Smoke</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/STEAM.webp"></div><figcaption>Steam</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/SMOKE_GRENADE.webp"></div><figcaption>Smoke Grenade</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/DUST_IMPACT.webp"></div><figcaption>Dust Impact</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/CHIMNEY.webp"></div><figcaption>Industrial Chimney</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/SMOKE_PLUME.webp"></div><figcaption>Smoke Plume</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/CIGARETTE.webp"></div><figcaption>Cigarette Smoke</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/GROUND_FOG.webp"></div><figcaption>Ground Fog</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/DUST_SHOCKWAVE.webp"></div><figcaption>Dust Shockwave</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/INCENSE.webp"></div><figcaption>Incense</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/STEAM_VENT.webp"></div><figcaption>Steam Vent</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/EXHAUST.webp"></div><figcaption>Exhaust Fumes</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/VOLCANO_ASH.webp"></div><figcaption>Volcano Ash Plume</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/SANDSTORM.webp"></div><figcaption>Sandstorm</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/RAINBOW_SMOKE.webp"></div><figcaption>Colored Smoke</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/FOG_MACHINE.webp"></div><figcaption>Fog Machine</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/DRY_ICE.webp"></div><figcaption>Dry Ice Fog</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/AVALANCHE.webp"></div><figcaption>Snow Avalanche</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/CLEAR_BUBBLE.webp"></div><figcaption>Clear Bubble</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/STEAM_PIPE.webp"></div><figcaption>Steam Pipe</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/GUIDED_SMOKE.webp"></div><figcaption>Guided Smoke</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/CHURNING_PLUME.webp"></div><figcaption>Churning Plume</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/TOXIC_SMOG.webp"></div><figcaption>Toxic Smog</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/MIXING_SMOKE.webp"></div><figcaption>Mixing Smoke</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/STAGE_BEAMS.webp"></div><figcaption>Stage Beams</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/STUDIO_SMOKE.webp"></div><figcaption>Studio Smoke</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/ASH_FALL.webp"></div><figcaption>Ash Fall</figcaption></figure>
+      </div>
+    </div>
+    <div class="pvc">
+      <div class="pvc-h"><h3>Clouds</h3><b>12</b></div>
+      <div class="pvg">
+        <figure class="pv"><div class="pvi" data-bg="previews/CUMULUS.webp"></div><figcaption>Cumulus Cloud</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/CUMULONIMBUS.webp"></div><figcaption>Cumulonimbus</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/CIRRUS.webp"></div><figcaption>Cirrus Cloud</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/CONTRAIL.webp"></div><figcaption>Aircraft Contrail</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/STRATUS.webp"></div><figcaption>Stratus Layer</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/FOG_BANK.webp"></div><figcaption>Fog Bank</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/STORM_FRONT.webp"></div><figcaption>Storm Front</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/CLOUD_SEA.webp"></div><figcaption>Sea Of Clouds</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/ERODED_CLOUD.webp"></div><figcaption>Eroded Cloud</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/CRISP_CUMULUS.webp"></div><figcaption>Crisp Cumulus</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/BILLOW_FOG.webp"></div><figcaption>Billow Fog</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/LIT_THUNDERHEAD.webp"></div><figcaption>Lit Thunderhead</figcaption></figure>
+      </div>
+    </div>
+    <div class="pvc">
+      <div class="pvc-h"><h3>Jets &amp; Vortices</h3><b>12</b></div>
+      <div class="pvg">
+        <figure class="pv"><div class="pvi" data-bg="previews/FLAMETHROWER.webp"></div><figcaption>Flamethrower</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/ROCKET.webp"></div><figcaption>Rocket Engine</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/TORNADO.webp"></div><figcaption>Tornado</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/DUST_DEVIL.webp"></div><figcaption>Dust Devil</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/JET_ENGINE.webp"></div><figcaption>Jet Engine</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/AFTERBURNER.webp"></div><figcaption>Afterburner</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/FIRE_TORNADO.webp"></div><figcaption>Fire Tornado</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/WATERSPOUT.webp"></div><figcaption>Waterspout</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/STEAM_JET.webp"></div><figcaption>Steam Jet</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/STREAK_JET.webp"></div><figcaption>Streak Jet</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/METEOR.webp"></div><figcaption>Meteor</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/EMBER_TORNADO.webp"></div><figcaption>Ember Tornado</figcaption></figure>
+      </div>
+    </div>
+    <div class="pvc">
+      <div class="pvc-h"><h3>Magic</h3><b>18</b></div>
+      <div class="pvg">
+        <figure class="pv"><div class="pvi" data-bg="previews/BLUE_FIRE.webp"></div><figcaption>Blue Fire</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/GREEN_FIRE.webp"></div><figcaption>Green Fire</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/PURPLE_FIRE.webp"></div><figcaption>Purple Fire</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/MAGIC_PORTAL.webp"></div><figcaption>Magic Portal</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/ENERGY_BLAST.webp"></div><figcaption>Energy Blast</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/POISON_CLOUD.webp"></div><figcaption>Poison Cloud</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/CYAN_FIRE.webp"></div><figcaption>Cyan Fire</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/PINK_FIRE.webp"></div><figcaption>Pink Fire</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/GOLD_FIRE.webp"></div><figcaption>Golden Fire</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/SOUL_FLAME.webp"></div><figcaption>Soul Flame</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/DARK_SMOKE.webp"></div><figcaption>Dark Energy</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/ICE_MIST.webp"></div><figcaption>Frost Breath</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/PLASMA_BURST.webp"></div><figcaption>Plasma Burst</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/TOXIC_BLAST.webp"></div><figcaption>Toxic Blast</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/MORPHING_ORB.webp"></div><figcaption>Morphing Orb</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/SPIRAL_FLAME.webp"></div><figcaption>Spiral Flame</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/FROST_FIRE.webp"></div><figcaption>Frost Fire</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/FAIRY_DUST.webp"></div><figcaption>Fairy Dust</figcaption></figure>
+      </div>
+    </div>
+    <div class="pvc">
+      <div class="pvc-h"><h3>Liquids</h3><b>27</b></div>
+      <p class="pvc-n">Imitated with a heavy fluid: no free surface or droplets.</p>
+      <div class="pvg">
+        <figure class="pv"><div class="pvi" data-bg="previews/INK_DROP.webp"></div><figcaption>Ink Drop</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/BLUE_INK.webp"></div><figcaption>Blue Ink</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/BLOOD_WATER.webp"></div><figcaption>Blood In Water</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/MILK_WATER.webp"></div><figcaption>Milk In Water</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/GREEN_DYE.webp"></div><figcaption>Green Dye</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/INK_STREAM.webp"></div><figcaption>Ink Stream</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/WATER_POUR.webp"></div><figcaption>Water Pour</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/TAP_WATER.webp"></div><figcaption>Tap Water</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/WATERFALL.webp"></div><figcaption>Waterfall</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/FOUNTAIN.webp"></div><figcaption>Fountain</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/GEYSER.webp"></div><figcaption>Geyser</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/WATER_JET.webp"></div><figcaption>Water Jet</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/WATER_SPLASH.webp"></div><figcaption>Water Splash</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/DAM_BREAK.webp"></div><figcaption>Dam Break</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/WAVE_SURGE.webp"></div><figcaption>Wave Surge</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/HONEY_POUR.webp"></div><figcaption>Honey Pour</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/OIL_POUR.webp"></div><figcaption>Oil Pour</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/PAINT_POUR.webp"></div><figcaption>Paint Pour</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/MILK_POUR.webp"></div><figcaption>Milk Pour</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/CHOCOLATE_POUR.webp"></div><figcaption>Chocolate Pour</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/SLIME_POUR.webp"></div><figcaption>Slime</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/MUD_FLOW.webp"></div><figcaption>Mud Flow</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/LAVA_FLOW.webp"></div><figcaption>Lava Flow</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/LAVA_POUR.webp"></div><figcaption>Lava Pour</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/LAVA_FOUNTAIN.webp"></div><figcaption>Lava Fountain</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/MOLTEN_METAL.webp"></div><figcaption>Molten Metal</figcaption></figure>
+        <figure class="pv"><div class="pvi" data-bg="previews/PAINT_SWIRL.webp"></div><figcaption>Paint Swirl</figcaption></figure>
+      </div>
+    </div>
+    <!-- presets:end -->
+    <p class="note">Each tile plays the preset's own preview from the add-on's gallery. Every loop and still on this page is the add-on drawing in Blender's own viewport. Ultra marks presets at the Ultra quality setting; several loops run at a Time Scale of 0.2 to 0.5, for slow motion.</p>
   </section>
 
   <!-- The film section stays hidden while data-yt is empty; a YouTube video id there shows it (then measure the page
@@ -768,6 +940,19 @@
       es.forEach(function (e) { if (e.isIntersecting) { play(e.target); } else if (e.target.getAttribute("src")) { e.target.pause(); } });
     }, { rootMargin: "200px 0px" });
     vids.forEach(function (v) { io.observe(v); });
+  })();
+  // preset previews: each strip loads as its tile comes near the screen, and plays only while it is on screen
+  (function () {
+    var tiles = [].slice.call(document.querySelectorAll(".pvi[data-bg]"));
+    var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function load(t) { if (!t.style.backgroundImage) { t.style.backgroundImage = "url(" + t.getAttribute("data-bg") + ")"; } }
+    if (!("IntersectionObserver" in window)) { tiles.forEach(function (t) { load(t); if (!still) { t.classList.add("on"); } }); return; }
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting) { load(e.target); if (!still) { e.target.classList.add("on"); } } else { e.target.classList.remove("on"); }
+      });
+    }, { rootMargin: "300px 0px" });
+    tiles.forEach(function (t) { io.observe(t); });
   })();
   // FAQ: one answer at a time, in a panel as tall as the longest, so the page never changes height
   (function () {

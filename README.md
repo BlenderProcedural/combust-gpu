@@ -10,8 +10,10 @@ included here.
 - Product page: `index.html`, at https://blenderprocedural.github.io/combust-gpu/
 - Documentation: `docs.html`, at https://blenderprocedural.github.io/combust-gpu/docs.html
 - `release.js`: the version and the zip name both pages show. It is the one place to change them at upload.
-- `images/`: the video posters, the look stills, the sprite sheet images, the logo (`combust-gpu-logo.svg` and `.png`)
-  and the share image; `media/`: the feature loops (MP4 for the page, GIF for the plain-HTML description)
+- `images/`: the video posters, the sprite sheet images, the logo (`combust-gpu-logo.svg` and `.png`) and the share
+  image; `media/`: the feature loops (MP4 for the page, GIF for the plain-HTML description)
+- `previews/`: the add-on's own gallery preview of every preset, one WEBP strip of frames per preset (192 x 160 a
+  frame), which the page plays at the gallery's 10 frames a second; each loads as it scrolls into view
 - `embed-preview.html`: the store's description column at 832 px, 609 px and phone width, and the inline fallback
 - Every loop and still is the add-on drawing in Blender's own viewport, or its own sprite export
 - Barlow and Barlow Condensed load from Google Fonts (SIL Open Font License). The YouTube player loads only when a
