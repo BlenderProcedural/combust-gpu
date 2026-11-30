@@ -413,7 +413,7 @@
 <main class="page">
 
   <header class="hero" id="top">
-    <video class="hv" data-src="media/hero_explosion.mp4" poster="images/hero_explosion_poster.jpg" muted loop playsinline preload="none" aria-label="The Industrial Explosion preset simulating live in the Blender viewport"></video>
+    <video class="hv" data-src="media/hero_fire_wall.mp4" poster="images/hero_fire_wall.jpg" muted loop playsinline preload="none" aria-label="The Wall Of Fire preset at Ultra quality simulating in the Blender viewport"></video>
     <div class="shade"></div>
     <div class="bar">
       <a class="logo" href="#top" aria-label="Combust GPU"><svg viewBox="0 0 960 160"><use href="#logo"/></svg></a>
@@ -428,7 +428,7 @@
         <a class="btn ghost" href="docs.html">Documentation <svg><use href="#i-out"/></svg></a>
       </div>
     </div>
-    <span class="cap tag"><span class="dot"></span>Industrial Explosion · Inferno look · Blender viewport · Time Scale 0.6</span>
+    <span class="cap tag"><span class="dot"></span>Wall Of Fire · Combust look · Blender viewport · Ultra</span>
   </header>
 
   <div class="facts" role="list">
@@ -479,9 +479,11 @@
     <div class="kick"><i>02</i>Look presets</div>
     <h2>One click<br><em>restyles any effect.</em></h2>
     <p class="lead">Look Presets is the first panel of the Look tab. Each button lights and draws the active effect in a ready style: shadows, key light, flame color, glow and sharpening. What makes the effect stays as it is, so you can try every look on a fire, an explosion or a column of smoke, and go back with <kbd>Ctrl Z</kbd>.</p>
-    <div class="media r1610 wide-media">
-      <video data-src="media/ui_looks.mp4" poster="images/ui_looks_poster.jpg" muted loop playsinline preload="none" aria-label="One explosion held at its peak while the buttons of the Look Presets panel are clicked in turn"></video>
-      <span class="cap"><span class="dot"></span>Look Presets panel · one explosion held at its peak, the looks clicked in turn</span>
+    <!-- The Look Presets clip: hidden until its file is in data-src and its poster in data-poster (then measure the
+         page height again: it grows by this block). -->
+    <div class="media r1610 wide-media" data-slot hidden>
+      <video data-src="" data-poster="" muted loop playsinline preload="none" aria-label="A fire while the buttons of the Look Presets panel are clicked in turn"></video>
+      <span class="cap"><span class="dot"></span>Look Presets panel · the looks clicked in turn while it plays</span>
     </div>
     <div class="looks-h"><h3>The same fire, six looks</h3><span>Quick Effects fire with Embers · frame 101 · viewport</span></div>
     <div class="looks">
@@ -492,7 +494,7 @@
       <div class="look"><div class="im"><img src="images/look_soft.jpg" alt="The fire on the Soft look: soft light through the smoke" loading="lazy"></div><h3>Soft</h3><p>Soft light through the smoke and a touch of blur.</p></div>
       <div class="look"><div class="im"><img src="images/look_toon.jpg" alt="The fire on the Toon look: flat color bands with a red rim" loading="lazy"></div><h3>Toon</h3><p>Flat color bands with a red rim, hard-shadowed smoke.</p></div>
     </div>
-    <p class="note">Every preset starts on the look that suits it best, and its gallery preview shows that look. Inferno, the look most explosions start on, is the one at the top of this page.</p>
+    <p class="note">Every preset starts on the look that suits it best, and its gallery preview shows that look. Inferno, the look most explosions start on, is the one on the Missile Strike in the preset library below.</p>
   </section>
 
   <section class="sec band" id="presets">
@@ -505,7 +507,7 @@
         <div class="meta"><div class="ch"><b>34</b><h3>Fire</h3></div><p>Campfire, candle, torch, fireplace, wildfire, wall of fire, Molotov cocktail, burning tree and more.</p></div>
       </article>
       <article class="cc">
-        <div class="media"><video data-src="media/explosions.mp4" poster="images/explosions_poster.jpg" muted loop playsinline preload="none" aria-label="The Cinematic Blast preset"></video><span class="cap">Cinematic Blast · Inferno look</span></div>
+        <div class="media"><video data-src="" poster="images/explosions_poster.jpg" muted loop playsinline preload="none" aria-label="The Missile Strike preset at Ultra quality"></video><span class="cap">Missile Strike · Inferno look · Ultra</span></div>
         <div class="meta"><div class="ch"><b>38</b><h3>Explosions</h3></div><p>Grenade, C4, TNT, artillery and missile strikes, napalm, mushroom cloud, building implosion and more.</p></div>
       </article>
       <article class="cc">
@@ -534,7 +536,7 @@
       <div class="mq" aria-hidden="true"><div class="mq-t"><span>Campfire</span><span>Torch</span><span>Bonfire</span><span>Windy Fire</span><span>Candle</span><span>Match</span><span>Brazier</span><span>Fire Plume</span><span>Fuel Fire</span><span>Vehicle Fire</span><span>Aircraft Fire</span><span>House Fire</span><span>Indoor Fire</span><span>Wildfire</span><span>Debris Fire</span><span>Fire Ring</span><span>Fire Burst</span><span>Fire Shockwave</span><span>Gas Burner</span><span>Fireplace</span><span>Lighter</span><span>Barrel Fire</span><span>Wall Of Fire</span><span>Road Flare</span><span>Molotov Cocktail</span><span>Burning Tree</span><span>Falling Wreck</span><span>Burning Shell</span><span>Fading Fire Wall</span><span>Flame Rail</span><span>Burn Off</span><span>Cutaway Fire</span><span>Ember Fire</span><span>Grinder Sparks</span><span>Fireball</span><span>Explosion</span><span>Mushroom Cloud</span><span>Grenade</span><span>C4</span><span>Semtex</span><span>TNT</span><span>Gunpowder</span><span>Nitroglycerine</span><span>Anti-Personnel Mine</span><span>Anti-Tank Mine</span><span>Artillery Strike</span><span>Missile Strike</span><span>Tank Explosion</span><span>Munitions Cook-Off</span><span>Hollywood Explosion</span><span>Mid-Air Explosion</span><span>Gasoline Explosion</span><span>Grease Fireball</span><span>Jet Fuel Explosion</span><span>House Explosion</span><span>Plane Explosion</span><span>Industrial Explosion</span><span>Nuclear Blast (Earth)</span><span>Nuclear Blast (Water)</span><span>Building Implosion</span><span>Dynamite</span><span>Car Bomb</span><span>Napalm Strike</span><span>Fuel Tank Blast</span><span>Oil Barrel</span><span>Grain Dust Explosion</span><span>Pyroclastic Flow</span><span>Carved Blast</span><span>Pixel Blast</span><span>Debris Blast</span><span>Firework Shell</span><span>Cinematic Blast</span><span>Cumulus Cloud</span><span>Cumulonimbus</span><span>Cirrus Cloud</span><span>Aircraft Contrail</span><span>Stratus Layer</span><span>Fog Bank</span><span>Storm Front</span><span>Sea Of Clouds</span><span>Eroded Cloud</span><span>Crisp Cumulus</span><span>Billow Fog</span><span>Lit Thunderhead</span><span>Campfire</span><span>Torch</span><span>Bonfire</span><span>Windy Fire</span><span>Candle</span><span>Match</span><span>Brazier</span><span>Fire Plume</span><span>Fuel Fire</span><span>Vehicle Fire</span><span>Aircraft Fire</span><span>House Fire</span><span>Indoor Fire</span><span>Wildfire</span><span>Debris Fire</span><span>Fire Ring</span><span>Fire Burst</span><span>Fire Shockwave</span><span>Gas Burner</span><span>Fireplace</span><span>Lighter</span><span>Barrel Fire</span><span>Wall Of Fire</span><span>Road Flare</span><span>Molotov Cocktail</span><span>Burning Tree</span><span>Falling Wreck</span><span>Burning Shell</span><span>Fading Fire Wall</span><span>Flame Rail</span><span>Burn Off</span><span>Cutaway Fire</span><span>Ember Fire</span><span>Grinder Sparks</span><span>Fireball</span><span>Explosion</span><span>Mushroom Cloud</span><span>Grenade</span><span>C4</span><span>Semtex</span><span>TNT</span><span>Gunpowder</span><span>Nitroglycerine</span><span>Anti-Personnel Mine</span><span>Anti-Tank Mine</span><span>Artillery Strike</span><span>Missile Strike</span><span>Tank Explosion</span><span>Munitions Cook-Off</span><span>Hollywood Explosion</span><span>Mid-Air Explosion</span><span>Gasoline Explosion</span><span>Grease Fireball</span><span>Jet Fuel Explosion</span><span>House Explosion</span><span>Plane Explosion</span><span>Industrial Explosion</span><span>Nuclear Blast (Earth)</span><span>Nuclear Blast (Water)</span><span>Building Implosion</span><span>Dynamite</span><span>Car Bomb</span><span>Napalm Strike</span><span>Fuel Tank Blast</span><span>Oil Barrel</span><span>Grain Dust Explosion</span><span>Pyroclastic Flow</span><span>Carved Blast</span><span>Pixel Blast</span><span>Debris Blast</span><span>Firework Shell</span><span>Cinematic Blast</span><span>Cumulus Cloud</span><span>Cumulonimbus</span><span>Cirrus Cloud</span><span>Aircraft Contrail</span><span>Stratus Layer</span><span>Fog Bank</span><span>Storm Front</span><span>Sea Of Clouds</span><span>Eroded Cloud</span><span>Crisp Cumulus</span><span>Billow Fog</span><span>Lit Thunderhead</span></div></div>
       <div class="mq rev" aria-hidden="true"><div class="mq-t"><span>Smoke Column</span><span>Black Smoke</span><span>Steam</span><span>Smoke Grenade</span><span>Dust Impact</span><span>Industrial Chimney</span><span>Smoke Plume</span><span>Cigarette Smoke</span><span>Ground Fog</span><span>Dust Shockwave</span><span>Incense</span><span>Steam Vent</span><span>Exhaust Fumes</span><span>Volcano Ash Plume</span><span>Sandstorm</span><span>Colored Smoke</span><span>Fog Machine</span><span>Dry Ice Fog</span><span>Snow Avalanche</span><span>Clear Bubble</span><span>Steam Pipe</span><span>Guided Smoke</span><span>Churning Plume</span><span>Toxic Smog</span><span>Mixing Smoke</span><span>Stage Beams</span><span>Studio Smoke</span><span>Ash Fall</span><span>Flamethrower</span><span>Rocket Engine</span><span>Tornado</span><span>Dust Devil</span><span>Jet Engine</span><span>Afterburner</span><span>Fire Tornado</span><span>Waterspout</span><span>Steam Jet</span><span>Streak Jet</span><span>Meteor</span><span>Ember Tornado</span><span>Blue Fire</span><span>Green Fire</span><span>Purple Fire</span><span>Magic Portal</span><span>Energy Blast</span><span>Poison Cloud</span><span>Cyan Fire</span><span>Pink Fire</span><span>Golden Fire</span><span>Soul Flame</span><span>Dark Energy</span><span>Frost Breath</span><span>Plasma Burst</span><span>Toxic Blast</span><span>Morphing Orb</span><span>Spiral Flame</span><span>Frost Fire</span><span>Fairy Dust</span><span>Ink Drop</span><span>Blue Ink</span><span>Blood In Water</span><span>Milk In Water</span><span>Green Dye</span><span>Ink Stream</span><span>Water Pour</span><span>Tap Water</span><span>Waterfall</span><span>Fountain</span><span>Geyser</span><span>Water Jet</span><span>Water Splash</span><span>Dam Break</span><span>Wave Surge</span><span>Honey Pour</span><span>Oil Pour</span><span>Paint Pour</span><span>Milk Pour</span><span>Chocolate Pour</span><span>Slime</span><span>Mud Flow</span><span>Lava Flow</span><span>Lava Pour</span><span>Lava Fountain</span><span>Molten Metal</span><span>Paint Swirl</span><span>Smoke Column</span><span>Black Smoke</span><span>Steam</span><span>Smoke Grenade</span><span>Dust Impact</span><span>Industrial Chimney</span><span>Smoke Plume</span><span>Cigarette Smoke</span><span>Ground Fog</span><span>Dust Shockwave</span><span>Incense</span><span>Steam Vent</span><span>Exhaust Fumes</span><span>Volcano Ash Plume</span><span>Sandstorm</span><span>Colored Smoke</span><span>Fog Machine</span><span>Dry Ice Fog</span><span>Snow Avalanche</span><span>Clear Bubble</span><span>Steam Pipe</span><span>Guided Smoke</span><span>Churning Plume</span><span>Toxic Smog</span><span>Mixing Smoke</span><span>Stage Beams</span><span>Studio Smoke</span><span>Ash Fall</span><span>Flamethrower</span><span>Rocket Engine</span><span>Tornado</span><span>Dust Devil</span><span>Jet Engine</span><span>Afterburner</span><span>Fire Tornado</span><span>Waterspout</span><span>Steam Jet</span><span>Streak Jet</span><span>Meteor</span><span>Ember Tornado</span><span>Blue Fire</span><span>Green Fire</span><span>Purple Fire</span><span>Magic Portal</span><span>Energy Blast</span><span>Poison Cloud</span><span>Cyan Fire</span><span>Pink Fire</span><span>Golden Fire</span><span>Soul Flame</span><span>Dark Energy</span><span>Frost Breath</span><span>Plasma Burst</span><span>Toxic Blast</span><span>Morphing Orb</span><span>Spiral Flame</span><span>Frost Fire</span><span>Fairy Dust</span><span>Ink Drop</span><span>Blue Ink</span><span>Blood In Water</span><span>Milk In Water</span><span>Green Dye</span><span>Ink Stream</span><span>Water Pour</span><span>Tap Water</span><span>Waterfall</span><span>Fountain</span><span>Geyser</span><span>Water Jet</span><span>Water Splash</span><span>Dam Break</span><span>Wave Surge</span><span>Honey Pour</span><span>Oil Pour</span><span>Paint Pour</span><span>Milk Pour</span><span>Chocolate Pour</span><span>Slime</span><span>Mud Flow</span><span>Lava Flow</span><span>Lava Pour</span><span>Lava Fountain</span><span>Molten Metal</span><span>Paint Swirl</span></div></div>
     </div>
-    <p class="note">Every loop on this page is the add-on drawing in Blender's own viewport. The explosions run at a Time Scale of 0.6 and the Suzanne fire at 0.4, for slow motion.</p>
+    <p class="note">Every loop and still on this page is the add-on drawing in Blender's own viewport. Ultra marks presets at the Ultra quality setting; the Wall Of Fire at the top runs at a Time Scale of 0.5, for slow motion.</p>
   </section>
 
   <!-- The film section stays hidden while data-yt is empty; a YouTube video id there shows it (then measure the page
@@ -590,7 +592,7 @@
         <div class="meta"><div class="k">Colored smoke</div><h3>Colors that mix as they flow</h3><p>Give each emitter its own smoke color and watch the colors mix where the smoke meets. A bake keeps the colors and brings them to the Volume's material.</p></div>
       </article>
       <article class="fc">
-        <div class="media"><video data-src="media/quick.mp4" poster="images/quick_poster.jpg" muted loop playsinline preload="none" aria-label="Combust Fire from Quick Effects on Blender's monkey head, with a Shape Blend node so flames and embers rise from the crown"></video><span class="cap">Combust Fire on Suzanne + Shape Blend · Night look</span></div>
+        <div class="media"><video data-src="" poster="images/quick_poster.jpg" muted loop playsinline preload="none" aria-label="The House Fire preset at Ultra quality"></video><span class="cap">House Fire · Combust look · Ultra</span></div>
         <div class="meta"><div class="k">Quick Effects</div><h3>Set your own objects on fire</h3><p>Select any mesh, curve or text object and choose <strong>Object › Quick Effects › Combust Fire</strong>. The domain is sized to the object and its animation, and moving objects push the smoke.</p></div>
       </article>
       <article class="fc">
@@ -744,10 +746,16 @@
     var r = window.COMBUST_RELEASE || {};
     [].forEach.call(document.querySelectorAll("[data-release]"), function (el) { el.textContent = r[el.getAttribute("data-release")] || ""; });
   })();
-  // loops load and play only while they are on screen; with reduced motion they wait for a click
+  // loops load and play only while they are on screen; with reduced motion they wait for a click. A video with an
+  // empty data-src shows its poster only; a hidden [data-slot] block shows once its video has a data-src.
   (function () {
     var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var vids = [].slice.call(document.querySelectorAll("video[data-src]"));
+    var has = function (v) { return !!(v.getAttribute("data-src") || "").trim(); };
+    [].forEach.call(document.querySelectorAll("[data-slot]"), function (slot) {
+      var v = slot.querySelector("video");
+      if (v && has(v)) { if (v.getAttribute("data-poster")) { v.poster = v.getAttribute("data-poster"); } slot.hidden = false; }
+    });
+    var vids = [].slice.call(document.querySelectorAll("video[data-src]")).filter(function (v) { return has(v) && !v.closest("[hidden]"); });
     function load(v) { if (!v.getAttribute("src")) { v.src = v.getAttribute("data-src"); } }
     function play(v) { load(v); var p = v.play(); if (p && p.catch) { p.catch(function () {}); } }
     vids.forEach(function (v) {
