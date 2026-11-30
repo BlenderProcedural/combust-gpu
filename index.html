@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Combust GPU: real-time smoke, fire and explosions for Blender</title>
+<meta name="description" content="Combust GPU simulates smoke, fire and explosions on your GPU, live in the Blender viewport: 169 presets, one-click look presets, OpenVDB bakes for Cycles and EEVEE, and sprite sheets.">
+<meta property="og:title" content="Combust GPU">
+<meta property="og:description" content="Real-time smoke, fire and explosions, live in your Blender viewport.">
+<meta property="og:image" content="https://blenderprocedural.github.io/combust-gpu/images/og_combust.jpg">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 160'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23FFC45C'/%3E%3Cstop offset='1' stop-color='%23FF4E12'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M89.1 6C107.6 33 147.5 61.5 143.3 105C140.4 141 111.9 156 72 156C32.1 156 .8 138 2.2 102C3.6 66 58.5 45 89.1 6Z'/%3E%3Cpath fill='%23FFEBC8' d='M86 60C96.1 76.2 117.1 93.3 114.8 119.4C113.2 141 97.2 150 74.9 150C52.5 150 35 139.2 35.8 117.6C36.6 96 68.1 83.4 86 60Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&amp;family=Barlow:wght@400;500;600&amp;display=swap">
+<script src="release.js"></script>
+<script>
+  // Inside the store's iframe the whole page scales with the frame width (1rem = 1/52 of it, 16px at 832px), so its
+  // height is a fixed multiple of its width and the iframe keeps one aspect ratio. ?embed=1 shows that scaled layout
+  // in a normal tab. Opened directly it is a centred 832px column.
+  (function () {
+    var framed = window.self !== window.top;
+    var embed = framed || /[?&]embed=1/.test(location.search);
+    document.documentElement.className = (embed ? "embed" : "standalone") + (framed ? " framed" : "");
+  })();
+</script>
+<style>
+  :root {
+    --ink: #000; --char: #0c0a09; --soot: #12100e; --soot2: #181513;
+    --line: rgba(244, 236, 226, .08); --line2: rgba(244, 236, 226, .16);
+    --bone: #f4ece2; --text: #b2aaa2; --dim: #7f776f;
+    --ember: #ff5a14; --flame: #ff8a2b; --gold: #ffc45c; --oxide: #9e1f0b;
+    --hair: .0625rem; /* 1px at 832px: hairlines scale with the frame, so the page height stays a fixed multiple of its width */
+    --display: "Barlow Condensed", "Bahnschrift", "Arial Narrow", sans-serif;
+    --body: "Barlow", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; background: var(--ink); }
+  html.embed { font-size: calc(100vw / 52); }
+  html.framed, html.framed body { overflow: hidden; }
+  html.standalone body { padding: 2.5rem 0 4rem; background: radial-gradient(70rem 36rem at 50% -8rem, #1d120c 0%, #000 62%); }
+  @media (max-width: 880px) {
+    html.standalone { font-size: calc((100vw - 16px) / 52); }
+    html.standalone body { padding: 8px 0 24px; }
+  }
+  body { color: var(--text); background: var(--ink); font: 400 1rem/1.6 var(--body); -webkit-font-smoothing: antialiased;
+         text-rendering: optimizeLegibility; }
+  .page { width: 52rem; margin: 0 auto; background: var(--ink); overflow: hidden; position: relative; }
+  html.standalone .page { border-radius: .9rem; border: var(--hair) solid var(--line); box-shadow: 0 2rem 6rem rgba(0, 0, 0, .6); }
+  img, video { display: block; width: 100%; height: auto; }
+  svg { display: block; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* type */
+  .kick { display: flex; align-items: center; gap: .75rem; font: 600 .74rem/1 var(--display); letter-spacing: .3em;
+          text-transform: uppercase; color: var(--ember); }
+  .kick i { font-style: normal; color: var(--bone); opacity: .45; letter-spacing: .12em; }
+  .kick::after { content: ""; width: 2.2rem; height: 1px; background: currentColor; opacity: .55; }
+  h1, h2, h3 { font-family: var(--display); color: var(--bone); text-transform: uppercase; font-weight: 700; }
+  h2 { font-size: 2.85rem; line-height: .96; letter-spacing: .03em; margin: 1.05rem 0 1.15rem; }
+  h2 em { font-style: normal; color: var(--ember); }
+  h3 { font-size: 1.1rem; line-height: 1.12; letter-spacing: .07em; font-weight: 600; }
+  .lead { font-size: 1.07rem; line-height: 1.62; max-width: 37rem; }
+  p strong { color: var(--bone); font-weight: 500; }
+  .note { font-size: .74rem; line-height: 1.55; color: var(--dim); margin-top: 1rem; }
+  kbd, code { font: 500 .86em/1 var(--body); color: var(--bone); background: var(--soot2); border: var(--hair) solid var(--line2);
+              border-radius: .25rem; padding: .1em .38em; }
+
+  /* buttons */
+  .btn { display: inline-flex; align-items: center; gap: .55rem; font: 700 .8rem/1 var(--display); letter-spacing: .18em;
+         text-transform: uppercase; color: #160902; background: var(--ember); border-radius: 3rem; padding: .98rem 1.6rem .93rem;
+         transition: background .25s ease, box-shadow .25s ease; white-space: nowrap; }
+  .btn:hover { background: #ff7431; box-shadow: 0 0 2rem rgba(255, 90, 20, .35); }
+  .btn svg { width: .78rem; height: .78rem; }
+  .btn.ghost { color: var(--bone); background: rgba(0, 0, 0, .25); box-shadow: inset 0 0 0 1px rgba(244, 236, 226, .32); }
+  .btn.ghost:hover { box-shadow: inset 0 0 0 1px var(--bone); }
+
+  /* hero */
+  .hero { position: relative; height: 34rem; overflow: hidden; background: #000; }
+  .hero .hv { position: absolute; top: 0; right: 0; height: 100%; width: auto; aspect-ratio: 1280 / 918; object-fit: cover; }
+  .hero .shade { position: absolute; inset: 0; pointer-events: none;
+    background:
+      linear-gradient(90deg, #000 0%, #000 10%, rgba(0,0,0,.88) 21%, rgba(0,0,0,.55) 35%, rgba(0,0,0,.14) 48%, rgba(0,0,0,0) 56%),
+      linear-gradient(0deg, #000 0%, rgba(0,0,0,.55) 13%, rgba(0,0,0,0) 32%),
+      linear-gradient(180deg, rgba(0,0,0,.7) 0%, rgba(0,0,0,0) 21%),
+      radial-gradient(70% 85% at 70% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.5) 100%); }
+  .bar { position: absolute; z-index: 3; top: 0; left: 0; right: 0; display: flex; align-items: center;
+         justify-content: space-between; padding: 1.6rem 3rem; }
+  .logo svg { width: 11.4rem; height: 1.9rem; color: var(--bone); }
+  .bar nav { display: flex; align-items: center; gap: 1.5rem; font: 600 .68rem/1 var(--display); letter-spacing: .22em;
+             text-transform: uppercase; color: rgba(244, 236, 226, .76); }
+  .bar nav a:hover { color: var(--bone); }
+  .bar .pill { border: var(--hair) solid rgba(244, 236, 226, .26); border-radius: 2rem; padding: .55rem .85rem .5rem; }
+  .hero-in { position: absolute; z-index: 2; left: 3rem; bottom: 3.6rem; width: 24rem; }
+  .hero h1 { font-size: 3.3rem; line-height: .93; letter-spacing: .03em; margin: 1.1rem 0 1.15rem; }
+  .hero h1 span { display: block; color: var(--ember);
+    background: linear-gradient(90deg, var(--ember) 0%, var(--flame) 55%, var(--gold) 100%); -webkit-background-clip: text;
+    background-clip: text; -webkit-text-fill-color: transparent; }
+  .hero .sub { font-size: 1.02rem; line-height: 1.58; color: #d0c8c0; max-width: 23rem; }
+  .ctas { display: flex; gap: .7rem; margin-top: 1.65rem; }
+  .hero .tag { position: absolute; z-index: 2; right: 3rem; bottom: 1.5rem; }
+
+  /* chips and captions */
+  .cap { display: inline-flex; align-items: center; gap: .5rem; font: 600 .58rem/1 var(--display); letter-spacing: .2em;
+         text-transform: uppercase; color: var(--bone); background: rgba(0, 0, 0, .62); border: var(--hair) solid var(--line2);
+         padding: .47rem .72rem .43rem; border-radius: 2rem; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .cap .dot { width: .42rem; height: .42rem; border-radius: 50%; background: var(--ember); box-shadow: 0 0 .5rem var(--ember); }
+  .media .cap { position: absolute; left: .9rem; bottom: .85rem; z-index: 2; }
+  .chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1.2rem; }
+  .chip { font: 600 .66rem/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--bone);
+          background: var(--soot2); box-shadow: inset 0 0 0 1px var(--line); border-radius: 2rem; padding: .5rem .75rem .46rem; }
+  .chip.hot { color: var(--ember); box-shadow: inset 0 0 0 1px rgba(255, 90, 20, .45); background: rgba(255, 90, 20, .08); }
+
+  /* facts */
+  .facts { display: grid; grid-template-columns: 1.28fr repeat(5, 1fr); box-shadow: inset 0 1px 0 var(--line), inset 0 -1px 0 var(--line); }
+  .fact { padding: 1.45rem .9rem 1.4rem 1.2rem; border-left: var(--hair) solid var(--line); }
+  .fact:first-child { border-left: 0; padding-left: 3rem; }
+  .fact b { display: block; font: 700 2.1rem/1 var(--display); color: var(--bone); letter-spacing: .03em; text-transform: uppercase; }
+  .fact b small { font-size: .95rem; color: var(--ember); margin-left: .12rem; letter-spacing: .06em; }
+  .fact span { display: block; margin-top: .6rem; font: 600 .58rem/1.4 var(--display); letter-spacing: .18em;
+               text-transform: uppercase; color: var(--dim); }
+
+  /* sections */
+  .sec { position: relative; padding: 5.2rem 3rem 5.2rem; }
+  .sec.band { background: var(--char); box-shadow: inset 0 1px 0 var(--line), inset 0 -1px 0 var(--line); }
+  .sec + .sec:not(.band) { padding-top: 1rem; }
+  .band + .sec, .band + .sec[hidden] + .sec { padding-top: 5.2rem !important; }
+  .media { position: relative; overflow: hidden; border-radius: .5rem; background: #0e0d0c; border: var(--hair) solid var(--line);
+           box-shadow: 0 1.6rem 3.4rem rgba(0, 0, 0, .55); }
+  .media.r1610 { aspect-ratio: 16 / 10; }
+  .media.r43 { aspect-ratio: 4 / 3; }
+  .media.r169 { aspect-ratio: 16 / 9; }
+  .media > video, .media > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .media video { cursor: pointer; }
+  .wide-media { margin-top: 2.2rem; }
+
+  /* points */
+  .points { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.7rem; margin-top: 2.4rem; }
+  .pt .ic { width: 2.3rem; height: 2.3rem; border-radius: 50%; display: grid; place-items: center; color: var(--ember);
+            border: var(--hair) solid rgba(255, 90, 20, .38); background: rgba(255, 90, 20, .06); margin-bottom: .95rem; }
+  .pt .ic svg { width: 1.1rem; height: 1.1rem; }
+  .pt h3 { font-size: .98rem; margin-bottom: .45rem; }
+  .pt p { font-size: .84rem; line-height: 1.55; }
+
+  /* measured speed */
+  .perf { margin-top: 2.8rem; outline: 1px solid var(--line); outline-offset: -1px; border-radius: .55rem; overflow: hidden;
+          background: linear-gradient(180deg, #110e0c, #090706); }
+  .perf-h { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.4rem; box-shadow: inset 0 -1px 0 var(--line);
+            font: 600 .62rem/1 var(--display); letter-spacing: .22em; text-transform: uppercase; color: var(--dim); }
+  .perf-h b { color: var(--ember); font-weight: 600; }
+  .perf-row { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .perf-c { padding: 1.35rem 1.4rem 1.45rem; border-left: var(--hair) solid var(--line); }
+  .perf-c:first-child { border-left: 0; }
+  .perf-c .ms { font: 700 3.1rem/1 var(--display); color: var(--bone); letter-spacing: .01em; }
+  .perf-c .ms small { font-size: 1.05rem; color: var(--ember); margin-left: .3rem; letter-spacing: .1em; }
+  .perf-c .ms i { font-style: normal; font-size: 1.5rem; color: var(--dim); margin-right: .2rem; vertical-align: .55rem; }
+  .perf-c h3 { margin-top: .85rem; font-size: .9rem; }
+  .perf-c p { font-size: .76rem; color: var(--dim); margin-top: .2rem; }
+  .perf-n { padding: .85rem 1.4rem .95rem; box-shadow: inset 0 1px 0 var(--line); font-size: .74rem; color: var(--dim); }
+
+  /* steps */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.8rem; margin-top: 2.4rem; }
+  .step { position: relative; padding-top: 1.5rem; box-shadow: inset 0 1px 0 var(--line2); }
+  .step::before { content: ""; position: absolute; top: 0; left: 0; width: 2.6rem; height: 2px; background: var(--ember); }
+  .step .no { font: 700 4.6rem/.8 var(--display); color: transparent; -webkit-text-stroke: 1px rgba(255, 90, 20, .8); }
+  .step h3 { margin: 1.15rem 0 .5rem; font-size: 1.28rem; }
+  .step p { font-size: .88rem; line-height: 1.58; }
+
+  /* looks */
+  .looks { display: grid; grid-template-columns: repeat(6, 1fr); gap: .55rem; margin-top: 1rem; }
+  .look .im { position: relative; aspect-ratio: 480 / 862; border-radius: .4rem; overflow: hidden; border: var(--hair) solid var(--line);
+              background: #2a2a2a; }
+  .look .im img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+  .look:hover .im img { transform: scale(1.05); }
+  .look h3 { margin-top: .75rem; font-size: .9rem; letter-spacing: .12em; }
+  .look p { font-size: .68rem; line-height: 1.45; color: var(--dim); margin-top: .3rem; }
+  .looks-h { display: flex; justify-content: space-between; align-items: baseline; margin-top: 2.2rem; }
+  .looks-h span { font: 600 .62rem/1 var(--display); letter-spacing: .22em; text-transform: uppercase; color: var(--dim); }
+
+  /* preset categories */
+  .cats { display: grid; grid-template-columns: repeat(12, 1fr); gap: .8rem; margin-top: 2.4rem; }
+  .cc { grid-column: span 4; display: flex; flex-direction: column; background: var(--soot); outline: 1px solid var(--line); outline-offset: -1px;
+        border-radius: .55rem; overflow: hidden; transition: outline-color .3s ease; }
+  .cc:hover { outline-color: rgba(255, 90, 20, .45); }
+  .cc.sm { grid-column: span 3; }
+  .cc .media { border: 0; border-radius: 0; box-shadow: none; aspect-ratio: 4 / 3; }
+  .cc .meta { padding: .95rem 1.05rem 1.1rem; }
+  .cc .ch b { display: block; font: 700 2.3rem/1 var(--display); color: var(--ember); }
+  .cc.sm .ch b { font-size: 1.95rem; }
+  .cc h3 { font-size: 1rem; letter-spacing: .1em; margin-top: .35rem; }
+  .cc .ch small { font: 600 .56rem/1 var(--display); letter-spacing: .2em; color: var(--dim); margin-left: .45rem; vertical-align: .35rem; }
+  .cc p { margin-top: .5rem; font-size: .74rem; line-height: 1.5; }
+  .cc p em { font-style: normal; color: var(--dim); }
+
+  .marquee { margin: 2.6rem -3rem 0; padding: 1rem 0; box-shadow: inset 0 1px 0 var(--line), inset 0 -1px 0 var(--line); overflow: hidden;
+             -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
+  .mq { white-space: nowrap; overflow: hidden; }
+  .mq + .mq { margin-top: .6rem; }
+  .mq-t { display: inline-block; animation: mq 150s linear infinite; }
+  .mq.rev .mq-t { animation-direction: reverse; animation-duration: 170s; }
+  .mq-t span { font: 600 .92rem/1.2 var(--display); letter-spacing: .14em; text-transform: uppercase; color: rgba(244, 236, 226, .5); }
+  .mq-t span::after { content: ""; display: inline-block; width: .3rem; height: .3rem; margin: 0 1.05rem; border-radius: 50%; background: var(--ember); vertical-align: .2rem; }
+  .mq.rev .mq-t span { color: rgba(244, 236, 226, .32); }
+  @keyframes mq { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* film */
+  .film { position: relative; aspect-ratio: 16 / 9; margin-top: 2.2rem; border-radius: .55rem; overflow: hidden; cursor: pointer;
+          border: var(--hair) solid var(--line); background: #000; box-shadow: 0 1.6rem 3.4rem rgba(0, 0, 0, .55); }
+  .film > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.62) saturate(1.05);
+                transition: filter .5s ease, transform .8s ease; }
+  .film:hover > img { filter: brightness(.75) saturate(1.1); transform: scale(1.015); }
+  .film .play { position: absolute; left: 50%; top: 50%; width: 5.6rem; height: 5.6rem; margin: -2.8rem 0 0 -2.8rem; border-radius: 50%;
+                background: var(--ember); display: grid; place-items: center; transition: transform .3s ease, box-shadow .3s ease;
+                box-shadow: 0 0 0 .55rem rgba(255, 90, 20, .2), 0 1.2rem 3rem rgba(0, 0, 0, .6); }
+  .film:hover .play { transform: scale(1.06); box-shadow: 0 0 0 .8rem rgba(255, 90, 20, .22), 0 1.2rem 3rem rgba(0, 0, 0, .6); }
+  .film .play::before { content: ""; margin-left: .35rem; border-style: solid; border-width: .95rem 0 .95rem 1.5rem;
+                        border-color: transparent transparent transparent #160902; }
+  .film .ttl { position: absolute; left: 2rem; bottom: 1.7rem; z-index: 1; }
+  .film .ttl b { display: block; font: 700 1.6rem/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--bone); }
+  .film .ttl span { display: block; margin-top: .45rem; font: 600 .62rem/1 var(--display); letter-spacing: .22em; text-transform: uppercase; color: var(--text); }
+  .film iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .film.on > img, .film.on .play, .film.on .ttl { display: none; }
+
+  /* nodes */
+  .split { display: grid; grid-template-columns: 1fr 1.08fr; gap: 2.2rem; align-items: start; }
+  .split h2 { font-size: 2.6rem; margin-bottom: 0; }
+  .split > div + div { padding-top: 2rem; }
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: .35rem; margin-top: 1.4rem; max-width: 19rem; }
+  .tabs span { font: 600 .64rem/1 var(--display); letter-spacing: .16em; text-transform: uppercase; text-align: center;
+               color: var(--bone); background: var(--soot2); box-shadow: inset 0 0 0 1px var(--line); border-radius: .3rem; padding: .55rem 0 .5rem; }
+  .tabs-l { margin-top: 1.5rem; font: 600 .6rem/1 var(--display); letter-spacing: .22em; text-transform: uppercase; color: var(--dim); }
+  .tabs-l + .tabs { margin-top: .6rem; }
+  .nodes { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; margin-top: 2.4rem; }
+  .ng { background: var(--soot); outline: 1px solid var(--line); outline-offset: -1px; border-radius: .5rem; padding: .95rem 1rem 1.05rem; }
+  .ng .h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: .55rem; }
+  .ng .h span { font: 600 .66rem/1 var(--display); letter-spacing: .2em; text-transform: uppercase; color: var(--bone); }
+  .ng .h b { font: 700 1.4rem/1 var(--display); color: var(--ember); }
+  .ng p { font-size: .7rem; line-height: 1.5; }
+  .ng.total { display: flex; flex-direction: column; justify-content: space-between; outline-color: rgba(255, 90, 20, .35);
+              background: radial-gradient(120% 100% at 100% 100%, rgba(255, 90, 20, .22), transparent 60%), var(--soot); }
+  .ng.total b { font: 700 3rem/.9 var(--display); color: var(--bone); }
+  .ng.total span { font: 600 .66rem/1.4 var(--display); letter-spacing: .2em; text-transform: uppercase; color: var(--ember); }
+
+  /* features */
+  .feats { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; margin-top: 2.4rem; }
+  .fc { display: flex; flex-direction: column; background: var(--soot); outline: 1px solid var(--line); outline-offset: -1px; border-radius: .55rem; overflow: hidden; }
+  .fc .media { border: 0; border-radius: 0; box-shadow: none; aspect-ratio: 4 / 3; }
+  .fc .meta { padding: 1.15rem 1.3rem 1.35rem; }
+  .fc .k { font: 600 .6rem/1 var(--display); letter-spacing: .24em; text-transform: uppercase; color: var(--ember); }
+  .fc h3 { font-size: 1.3rem; margin-top: .55rem; }
+  .fc p { font-size: .84rem; line-height: 1.56; margin-top: .55rem; }
+  .filters { aspect-ratio: 4 / 3; display: flex; flex-direction: column; justify-content: center; gap: 0; padding: 1.4rem 1.6rem;
+             background: radial-gradient(90% 70% at 85% 10%, rgba(255, 90, 20, .14), transparent 60%), #0d0b09; }
+  .flt { display: grid; grid-template-columns: 2.2rem 1fr; align-items: baseline; padding: .62rem 0; box-shadow: inset 0 1px 0 var(--line); }
+  .flt:first-child { box-shadow: none; }
+  .flt i { font: 700 .78rem/1 var(--display); font-style: normal; color: var(--ember); letter-spacing: .08em; }
+  .flt b { font: 700 1.25rem/1 var(--display); color: var(--bone); letter-spacing: .06em; text-transform: uppercase; }
+  .flt span { grid-column: 2; display: block; font-size: .72rem; line-height: 1.4; color: var(--dim); margin-top: .25rem; }
+  .more { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.9rem 1.7rem; margin-top: 3rem; padding-top: 2.4rem;
+          box-shadow: inset 0 1px 0 var(--line); }
+  .more .pt .ic { margin-bottom: .8rem; }
+
+  /* bake */
+  .pipe { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 2.4rem; }
+  .pipe .st { position: relative; padding: 1.35rem 1.25rem 1.45rem; background: var(--soot); outline: 1px solid var(--line); outline-offset: -1px; }
+  .pipe .st:first-child { border-radius: .55rem 0 0 .55rem; }
+  .pipe .st:last-child { border-radius: 0 .55rem .55rem 0; }
+  .pipe .st:not(:last-child)::after { content: ""; position: absolute; z-index: 1; right: -.5rem; top: 2.15rem; width: .95rem; height: .95rem;
+                                     background: var(--soot); box-shadow: inset 0 1px 0 var(--line2), inset -1px 0 0 var(--line2);
+                                     transform: rotate(45deg); }
+  .pipe .ic { width: 2.5rem; height: 2.5rem; border-radius: 50%; display: grid; place-items: center; color: var(--ember);
+              border: var(--hair) solid rgba(255, 90, 20, .4); background: rgba(255, 90, 20, .06); }
+  .pipe .ic svg { width: 1.15rem; height: 1.15rem; }
+  .pipe .n { position: absolute; right: 1.2rem; top: 1.5rem; font: 700 .7rem/1 var(--display); letter-spacing: .2em; color: var(--dim); }
+  .pipe h3 { margin: 1rem 0 .45rem; font-size: 1.05rem; }
+  .pipe p { font-size: .78rem; line-height: 1.5; }
+  .fields { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; margin-top: 1.4rem; }
+  .fields > span:first-child { font: 600 .6rem/1 var(--display); letter-spacing: .22em; text-transform: uppercase; color: var(--dim); margin-right: .4rem; }
+  .list2 { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem 2rem; margin-top: 2rem; }
+  .list2 p { position: relative; padding-left: 1.1rem; font-size: .84rem; line-height: 1.55; }
+  .list2 p::before { content: ""; position: absolute; left: 0; top: .62rem; width: .45rem; height: 1px; background: var(--ember); }
+
+  /* sprites */
+  .sprites { display: grid; grid-template-columns: 19rem 1fr; gap: 2.4rem; align-items: center; margin-top: 2.4rem; }
+  .flip-w { position: relative; }
+  .flip { aspect-ratio: 1; border-radius: .5rem; border: var(--hair) solid var(--line); background: #000 url(images/sprite_sheet.jpg) 0 0 / 800% 800% no-repeat;
+          animation: flipx .3333s steps(8) infinite, flipy 2.6667s steps(8) infinite; box-shadow: 0 1.6rem 3.4rem rgba(0, 0, 0, .55); }
+  @keyframes flipx { from { background-position-x: 0%; } to { background-position-x: 114.2857%; } }
+  @keyframes flipy { from { background-position-y: 0%; } to { background-position-y: 114.2857%; } }
+  .flip-w .cap { position: absolute; left: .8rem; top: .8rem; }
+  .flip-c { margin-top: .8rem; font: 600 .6rem/1.5 var(--display); letter-spacing: .2em; text-transform: uppercase; color: var(--dim); }
+  .passes { margin-top: 2.6rem; }
+  .passes img { border-radius: .45rem; outline: 1px solid var(--line); outline-offset: -1px; }
+  .passes-l { display: grid; grid-template-columns: repeat(8, 1fr); margin-top: .65rem; }
+  .passes-l span { font: 600 .56rem/1.3 var(--display); letter-spacing: .16em; text-transform: uppercase; color: var(--dim); text-align: center; padding: 0 .2rem; }
+
+  /* specs */
+  .specs-g { display: grid; grid-template-columns: 1.5fr 1fr; gap: 1.1rem; margin-top: 2.4rem; align-items: start; }
+  .specs { outline: 1px solid var(--line); outline-offset: -1px; border-radius: .55rem; overflow: hidden; background: rgba(255, 255, 255, .01); }
+  .row { display: grid; grid-template-columns: 6.8rem 1fr; box-shadow: inset 0 1px 0 var(--line); }
+  .row:first-child { box-shadow: none; }
+  .row > div { padding: .75rem 1rem .78rem; font-size: .78rem; line-height: 1.5; color: var(--bone); }
+  .row > div:first-child { font: 600 .6rem/1.4 var(--display); letter-spacing: .18em; text-transform: uppercase; color: var(--dim);
+                           padding-top: .92rem; background: rgba(255, 255, 255, .015); }
+  .row .d { color: var(--dim); }
+  .side { display: grid; gap: 1.1rem; }
+  .card { outline: 1px solid var(--line); outline-offset: -1px; border-radius: .55rem; padding: 1.2rem 1.3rem 1.3rem; background: var(--soot); }
+  .card.hot { outline-color: rgba(255, 90, 20, .32); background: radial-gradient(110% 80% at 100% 0%, rgba(255, 90, 20, .13), transparent 60%), var(--soot); }
+  .card h3 { font-size: .95rem; letter-spacing: .12em; margin-bottom: .8rem; }
+  .ver { padding: .7rem 0 .75rem; box-shadow: inset 0 1px 0 var(--line); }
+  .ver:first-of-type { box-shadow: none; padding-top: 0; }
+  .ver b { display: block; font: 700 .9rem/1 var(--display); letter-spacing: .1em; color: var(--ember); margin-bottom: .35rem; }
+  .ver p, .card li { font-size: .74rem; line-height: 1.5; }
+  .card ul { list-style: none; }
+  .card li { position: relative; padding-left: 1rem; margin-top: .45rem; }
+  .card li::before { content: ""; position: absolute; left: 0; top: .55rem; width: .4rem; height: 1px; background: var(--dim); }
+  .card a.more-l { display: inline-block; margin-top: .6rem; font: 600 .64rem/1 var(--display); letter-spacing: .2em;
+                   text-transform: uppercase; color: var(--bone); box-shadow: inset 0 -1px 0 var(--ember); padding-bottom: .25rem; }
+
+  /* faq */
+  .faq { display: grid; grid-template-columns: 19rem 1fr; gap: 1.3rem; margin-top: 2.4rem; align-items: stretch; }
+  .faq-q { box-shadow: inset 0 1px 0 var(--line); }
+  .faq-q button { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 1rem; text-align: left;
+                  padding: .8rem .15rem .78rem 0; box-shadow: inset 0 -1px 0 var(--line); font: 600 .84rem/1.3 var(--display);
+                  letter-spacing: .07em; text-transform: uppercase; color: rgba(244, 236, 226, .6); transition: color .2s ease; }
+  .faq-q button:hover { color: var(--bone); }
+  .faq-q button i { position: relative; flex: none; width: .7rem; height: .7rem; }
+  .faq-q button i::before, .faq-q button i::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: currentColor; }
+  .faq-q button i::after { transform: rotate(90deg); transition: transform .25s ease; }
+  .faq-q button[aria-selected="true"] { color: var(--bone); box-shadow: inset 2px 0 0 var(--ember), inset 0 -1px 0 var(--line); padding-left: .8rem; }
+  .faq-q button[aria-selected="true"] i { color: var(--ember); }
+  .faq-q button[aria-selected="true"] i::after { transform: rotate(0deg); }
+  .faq-a { position: relative; display: grid; outline: 1px solid var(--line); outline-offset: -1px; border-radius: .55rem; padding: 1.7rem 1.8rem;
+           background: radial-gradient(90% 70% at 100% 0%, rgba(255, 90, 20, .1), transparent 60%), var(--soot); }
+  .faq-a > div { grid-area: 1 / 1; visibility: hidden; opacity: 0; transition: opacity .3s ease; }
+  .faq-a > div.on { visibility: visible; opacity: 1; }
+  .faq-a > div::after { content: attr(data-n); position: absolute; right: 1.5rem; bottom: 1.1rem; font: 700 6.4rem/.8 var(--display);
+                        color: transparent; -webkit-text-stroke: 1px rgba(255, 90, 20, .32); pointer-events: none; }
+  .faq-a .k { font: 600 .6rem/1 var(--display); letter-spacing: .24em; text-transform: uppercase; color: var(--ember); }
+  .faq-a h3 { font-size: 1.55rem; line-height: 1.02; margin: .7rem 0 .9rem; }
+  .faq-a p { font-size: .94rem; line-height: 1.62; }
+
+  /* closing band and footer */
+  .cta { position: relative; overflow: hidden; padding: 5rem 3rem 5.2rem; box-shadow: inset 0 1px 0 var(--line);
+         background: radial-gradient(55% 120% at 88% 110%, rgba(255, 90, 20, .3), transparent 62%),
+                     radial-gradient(35% 70% at 70% 120%, rgba(255, 196, 92, .16), transparent 60%), #0a0807; }
+  .cta h2 { font-size: 4.6rem; line-height: .9; margin: 1rem 0 1.1rem; }
+  .cta p { max-width: 28rem; font-size: 1.05rem; }
+  .cta .mark { position: absolute; right: 3rem; top: 50%; width: 11rem; height: 11.7rem; margin-top: -5.85rem; opacity: .9;
+               filter: drop-shadow(0 0 2.4rem rgba(255, 90, 20, .45)); }
+  footer { display: flex; justify-content: space-between; align-items: center; padding: 2.1rem 3rem 2.3rem; box-shadow: inset 0 1px 0 var(--line); }
+  footer .logo svg { width: 9.6rem; height: 1.6rem; }
+  footer .by { margin-top: .55rem; font: 600 .58rem/1 var(--display); letter-spacing: .22em; text-transform: uppercase; color: var(--dim); }
+  footer .meta { text-align: right; font: 600 .6rem/1.9 var(--display); letter-spacing: .2em; text-transform: uppercase; color: var(--dim); }
+  footer .meta a { color: var(--bone); }
+  footer .meta a:hover { color: var(--ember); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+    .flip { background-position: 57.1429% 57.1429%; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="cg-flame" x1="0" y1="6" x2="0" y2="156" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFC45C"/><stop offset=".5" stop-color="#FF8A2B"/><stop offset="1" stop-color="#FF4E12"/>
+    </linearGradient>
+    <symbol id="mark" viewBox="0 0 150 160">
+      <path fill="url(#cg-flame)" d="M89.1 6C107.6 33 147.53 61.5 143.25 105C140.4 141 111.9 156 72 156C32.1 156 .75 138 2.18 102C3.6 66 58.46 45 89.1 6Z"/>
+      <path fill="#FFEBC8" fill-opacity=".95" d="M86.02 60C96.1 76.2 117.14 93.3 114.75 119.4C113.15 141 97.19 150 74.85 150C52.51 150 34.95 139.2 35.75 117.6C36.55 96 68.07 83.4 86.02 60Z"/>
+    </symbol>
+    <symbol id="logo" viewBox="0 0 960 160">
+      <use href="#mark" width="150" height="160"/>
+      <g transform="translate(178 50)" fill="none" stroke="currentColor" stroke-width="18" stroke-linejoin="miter" stroke-miterlimit="4">
+        <path d="M74 9H33A24 24 0 0 0 9 33V67A24 24 0 0 0 33 91H74"/>
+        <path transform="translate(92 0)" d="M33 9H45A24 24 0 0 1 69 33V67A24 24 0 0 1 45 91H33A24 24 0 0 1 9 67V33A24 24 0 0 1 33 9Z"/>
+        <path transform="translate(188 0)" fill="currentColor" stroke="none" d="M0 100V0H20.1L48 44.2L75.9 0H96V100H78V28.5L48 76L18 28.5V100Z"/>
+        <path transform="translate(302 0)" d="M9 91V9H42A19 19 0 0 1 61 28V29A19 19 0 0 1 42 48H9M9 48H44A21 21 0 0 1 65 69V70A21 21 0 0 1 44 91H9Z"/>
+        <path transform="translate(394 0)" d="M9 0V67A24 24 0 0 0 33 91H41A24 24 0 0 0 65 67V0"/>
+        <path transform="translate(486 0)" d="M72 9H29A20 20 0 0 0 9 29A20 20 0 0 0 29 49H42A21 21 0 0 1 63 70A21 21 0 0 1 42 91H0"/>
+        <path transform="translate(576 0)" d="M0 9H72M36 9V100"/>
+      </g>
+      <rect x="852" y="75" width="105" height="50" rx="11" fill="#FF5A14"/>
+      <g transform="translate(866 85)" fill="none" stroke="#0B0908" stroke-width="6">
+        <path d="M24 3H10A7 7 0 0 0 3 10V20A7 7 0 0 0 10 27H14A7 7 0 0 0 21 20V16H13"/>
+        <path transform="translate(29 0)" d="M3 30V3H12A6 6 0 0 1 18 9V11A6 6 0 0 1 12 17H3"/>
+        <path transform="translate(55 0)" d="M3 0V20A7 7 0 0 0 10 27H12A7 7 0 0 0 19 20V0"/>
+      </g>
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" d="M5 12h13M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" d="M7 17L17 7M8 7h9v9"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g></symbol>
+    <symbol id="i-quality" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 19v-4M9.3 19v-7M14.6 19V8.5M20 19V5"/></g></symbol>
+    <symbol id="i-tiles" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7" fill="currentColor"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7"/></g></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="6.5" y="6.5" width="11" height="11" rx="1.2"/><path d="M10 2.5v3M14 2.5v3M10 18.5v3M14 18.5v3M2.5 10h3M2.5 14h3M18.5 10h3M18.5 14h3"/><rect x="10" y="10" width="4" height="4" fill="currentColor" stroke="none"/></g></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M13.6 2.5c2.6 3.6 6.6 6.3 6.3 11.1-.3 4.6-3.6 7.9-8.1 7.9-4.6 0-7.8-3-7.6-7.3.2-4.9 6.5-6.4 9.4-11.7z"/><path fill="currentColor" d="M12.9 11.2c1.4 1.9 3 3.1 2.8 5.3-.1 1.8-1.5 3-3.4 3-1.9 0-3.3-1.2-3.2-3 .1-2.2 2.6-3 3.8-5.3z"/></symbol>
+    <symbol id="i-disk" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.6"/><path d="M4.5 5.5v13c0 1.4 3.4 2.6 7.5 2.6s7.5-1.2 7.5-2.6v-13M4.5 12c0 1.4 3.4 2.6 7.5 2.6s7.5-1.2 7.5-2.6"/></g></symbol>
+    <symbol id="i-scrub" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M11 7l-6 5 6 5zM19 7l-6 5 6 5z"/><path d="M3 21h18"/></g></symbol>
+    <symbol id="i-render" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5l3.2 5.8M20.4 11l-6.6.4M16.4 19.4l-3.4-5.7M7.6 19.4l3.3-5.8M3.6 11l6.6.6M7.8 4.5l3.2 5.9"/></g></symbol>
+    <symbol id="i-follow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="6.5" y="2.5" width="11" height="13" stroke-dasharray="2 2"/><path d="M12 15.5v6M9 18.5l3 3 3-3" stroke-linecap="round"/><circle cx="12" cy="9" r="2.2" fill="currentColor"/></g></symbol>
+    <symbol id="i-glow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></g></symbol>
+    <symbol id="i-light" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8.6 15.5c-1.7-1.2-2.8-3.2-2.8-5.4a6.2 6.2 0 0 1 12.4 0c0 2.2-1.1 4.2-2.8 5.4v2.3H8.6z"/><path d="M9.5 21h5"/></g></symbol>
+    <symbol id="i-shapes" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="9.5" r="5.5"/><rect x="10.5" y="11" width="10" height="10" fill="currentColor" fill-opacity=".25"/></g></symbol>
+    <symbol id="i-ramp" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="1.6" fill="none"><rect x="2.5" y="7" width="19" height="10" rx="1"/><path d="M6 7v10M9.5 7v10M13 7v10M16.5 7v10" stroke-opacity=".5"/></g></symbol>
+    <symbol id="i-learn" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2.5 9L12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v4.6c1.5 1.4 3.4 2.1 5.5 2.1s4-.7 5.5-2.1V11M21.5 9v5"/></g></symbol>
+  </defs>
+</svg>
+
+<main class="page">
+
+  <header class="hero" id="top">
+    <video class="hv" data-src="media/hero_explosion.mp4" poster="images/hero_explosion_poster.jpg" muted loop playsinline preload="none" aria-label="The Industrial Explosion preset simulating live in the Blender viewport"></video>
+    <div class="shade"></div>
+    <div class="bar">
+      <a class="logo" href="#top" aria-label="Combust GPU"><svg viewBox="0 0 960 160"><use href="#logo"/></svg></a>
+      <nav aria-label="Product page"><a href="#presets">Presets</a><a href="#looks">Looks</a><a href="#bake">Bake</a><a class="pill" href="docs.html">Documentation</a></nav>
+    </div>
+    <div class="hero-in">
+      <div class="kick">Real-time GPU simulation for Blender</div>
+      <h1>Smoke, fire and explosions, <span>live in your viewport.</span></h1>
+      <p class="sub">Combust GPU simulates on your graphics card, inside Blender. Press Play and watch it happen. Change a setting and see it while it plays.</p>
+      <div class="ctas">
+        <a class="btn" href="#presets">Explore 169 presets <svg><use href="#i-arrow"/></svg></a>
+        <a class="btn ghost" href="docs.html">Documentation <svg><use href="#i-out"/></svg></a>
+      </div>
+    </div>
+    <span class="cap tag"><span class="dot"></span>Industrial Explosion · Inferno look · Blender viewport · Time Scale 0.6</span>
+  </header>
+
+  <div class="facts" role="list">
+    <div class="fact" role="listitem"><b>169</b><span>Animated presets</span></div>
+    <div class="fact" role="listitem"><b>Looks</b><span>One-click restyle</span></div>
+    <div class="fact" role="listitem"><b>GPU</b><span>With CPU fallback</span></div>
+    <div class="fact" role="listitem"><b>VDB</b><span>OpenVDB bake</span></div>
+    <div class="fact" role="listitem"><b>16</b><span>Sprite passes</span></div>
+    <div class="fact" role="listitem"><b>4</b><span>Particle systems per effect</span></div>
+  </div>
+
+  <section class="sec" id="live">
+    <div class="kick"><i>01</i>Live in the viewport</div>
+    <h2>Simulate and tweak<br><em>while it plays.</em></h2>
+    <p class="lead">Pick a preset and it starts at once, framed in your view. Combust runs the simulation on your GPU as the timeline plays and draws it in the 3D viewport, so a change to the rise, the flames, the wind or the look shows while it plays. When you like it, bake it.</p>
+    <div class="media r1610 wide-media">
+      <video data-src="media/ui_gallery.mp4" poster="images/ui_gallery_poster.jpg" muted loop playsinline preload="none" aria-label="Four presets clicked in the gallery, the viewport switching to each effect live"></video>
+      <span class="cap"><span class="dot"></span>Blender 5.2 · four gallery clicks, each effect simulating live</span>
+    </div>
+    <div class="points">
+      <div class="pt"><div class="ic"><svg><use href="#i-eye"/></svg></div><h3>Hover to preview</h3><p>Every gallery tile plays its animation under the mouse. Click once, and the domain, emitter and settings are ready.</p></div>
+      <div class="pt"><div class="ic"><svg><use href="#i-quality"/></svg></div><h3>Draft to Ultra</h3><p>Quality buttons set the resolution: Draft and Mid while you try things, High or Ultra for the bake.</p></div>
+      <div class="pt"><div class="ic"><svg><use href="#i-tiles"/></svg></div><h3>Sparse tiles</h3><p>Only the parts of the domain where something happens are computed, so empty space stays cheap.</p></div>
+      <div class="pt"><div class="ic"><svg><use href="#i-cpu"/></svg></div><h3>CPU fallback</h3><p>Without a usable GPU the same simulation runs on all CPU cores, more slowly, and the panel tells you.</p></div>
+    </div>
+    <div class="perf">
+      <div class="perf-h"><span>Solver time per frame</span><span><b>Measured</b> · Blender 5.2 · RTX 5080 · OpenGL</span></div>
+      <div class="perf-row">
+        <div class="perf-c"><div class="ms"><i>≈</i>4.4<small>ms</small></div><h3>Campfire</h3><p>2.4 million voxels</p></div>
+        <div class="perf-c"><div class="ms"><i>≈</i>3.3<small>ms</small></div><h3>Explosion</h3><p>4.9 million voxels</p></div>
+        <div class="perf-c"><div class="ms"><i>≈</i>16<small>ms</small></div><h3>Cinematic Blast</h3><p>7.9 million voxels, 3 substeps</p></div>
+      </div>
+      <div class="perf-n">The solver alone, at the presets' resolution of 192 or 256; drawing the viewport takes extra. Time depends on how much of the domain is active, so a larger grid can run faster than a smaller, fuller one.</div>
+    </div>
+  </section>
+
+  <section class="sec band" id="how">
+    <div class="kick">How it works</div>
+    <h2>Click. Look. <em>Bake.</em></h2>
+    <div class="steps">
+      <div class="step"><div class="no">01</div><h3>Click a preset</h3><p>Hover the gallery and click a tile. The effect is built at the 3D cursor and starts playing; click another and it takes its place.</p></div>
+      <div class="step"><div class="no">02</div><h3>Pick a look</h3><p>One click lights and draws the effect in a ready style. The simulation stays as it is, so you can try them all.</p></div>
+      <div class="step"><div class="no">03</div><h3>Bake to OpenVDB</h3><p>Press Bake. Every frame is written to OpenVDB, and a Volume object with a ready material appears for Cycles and EEVEE.</p></div>
+    </div>
+  </section>
+
+  <section class="sec" id="looks">
+    <div class="kick"><i>02</i>Look presets</div>
+    <h2>One click<br><em>restyles any effect.</em></h2>
+    <p class="lead">Look Presets is the first panel of the Look tab. Each button lights and draws the active effect in a ready style: shadows, key light, flame color, glow and sharpening. What makes the effect stays as it is, so you can try every look on a fire, an explosion or a column of smoke, and go back with <kbd>Ctrl Z</kbd>.</p>
+    <div class="media r1610 wide-media">
+      <video data-src="media/ui_looks.mp4" poster="images/ui_looks_poster.jpg" muted loop playsinline preload="none" aria-label="One explosion held at its peak while the buttons of the Look Presets panel are clicked in turn"></video>
+      <span class="cap"><span class="dot"></span>Look Presets panel · one explosion held at its peak, the looks clicked in turn</span>
+    </div>
+    <div class="looks-h"><h3>The same fire, six looks</h3><span>Quick Effects fire with Embers · frame 101 · viewport</span></div>
+    <div class="looks">
+      <div class="look"><div class="im"><img src="images/look_night.jpg" alt="The fire on the Night look: dark smoke lit by its own flames" loading="lazy"></div><h3>Night</h3><p>Dark smoke lit mostly by its own fire.</p></div>
+      <div class="look"><div class="im"><img src="images/look_combust.jpg" alt="The fire on the Combust look: crisp, self-shadowed billows over a golden flame" loading="lazy"></div><h3>Combust</h3><p>Crisp, deeply self-shadowed billows over a golden flame.</p></div>
+      <div class="look"><div class="im"><img src="images/look_daylight.jpg" alt="The fire on the Daylight look: bright, shaded smoke under a side sun" loading="lazy"></div><h3>Daylight</h3><p>A strong sun from the side: bright, shaded smoke.</p></div>
+      <div class="look"><div class="im"><img src="images/look_cinematic.jpg" alt="The fire on the Cinematic look: a hot core and an orange body" loading="lazy"></div><h3>Cinematic</h3><p>A hot core, an orange body, heat glowing through the smoke.</p></div>
+      <div class="look"><div class="im"><img src="images/look_soft.jpg" alt="The fire on the Soft look: soft light through the smoke" loading="lazy"></div><h3>Soft</h3><p>Soft light through the smoke and a touch of blur.</p></div>
+      <div class="look"><div class="im"><img src="images/look_toon.jpg" alt="The fire on the Toon look: flat color bands with a red rim" loading="lazy"></div><h3>Toon</h3><p>Flat color bands with a red rim, hard-shadowed smoke.</p></div>
+    </div>
+    <p class="note">Every preset starts on the look that suits it best, and its gallery preview shows that look. Inferno, the look most explosions start on, is the one at the top of this page.</p>
+  </section>
+
+  <section class="sec band" id="presets">
+    <div class="kick"><i>03</i>Preset library</div>
+    <h2>169 presets.<br><em>Hover to watch, click to play.</em></h2>
+    <p class="lead">Every preset sizes its own domain, resolution and frame range, so the effect stays inside its box. Click once and it plays, framed in your view; click another and it takes its place. <strong>Delete</strong> removes an effect and leaves your own objects alone.</p>
+    <div class="cats">
+      <article class="cc">
+        <div class="media"><video data-src="media/fire.mp4" poster="images/fire_poster.jpg" muted loop playsinline preload="none" aria-label="The Campfire preset"></video><span class="cap">Campfire · Combust look</span></div>
+        <div class="meta"><div class="ch"><b>34</b><h3>Fire</h3></div><p>Campfire, candle, torch, fireplace, wildfire, wall of fire, Molotov cocktail, burning tree and more.</p></div>
+      </article>
+      <article class="cc">
+        <div class="media"><video data-src="media/explosions.mp4" poster="images/explosions_poster.jpg" muted loop playsinline preload="none" aria-label="The Cinematic Blast preset"></video><span class="cap">Cinematic Blast · Inferno look</span></div>
+        <div class="meta"><div class="ch"><b>38</b><h3>Explosions</h3></div><p>Grenade, C4, TNT, artillery and missile strikes, napalm, mushroom cloud, building implosion and more.</p></div>
+      </article>
+      <article class="cc">
+        <div class="media"><video data-src="media/smoke.mp4" poster="images/smoke_poster.jpg" muted loop playsinline preload="none" aria-label="The Smoke Plume preset"></video><span class="cap">Smoke Plume · Daylight look</span></div>
+        <div class="meta"><div class="ch"><b>28</b><h3>Smoke &amp; Dust</h3></div><p>Smoke column, black smoke, steam, incense, volcano ash, sandstorm, fog machine, snow avalanche and more.</p></div>
+      </article>
+      <article class="cc sm">
+        <div class="media"><video data-src="media/clouds.mp4" poster="images/clouds_poster.jpg" muted loop playsinline preload="none" aria-label="The Crisp Cumulus preset"></video><span class="cap">Crisp Cumulus</span></div>
+        <div class="meta"><div class="ch"><b>12</b><h3>Clouds</h3></div><p>Cumulus, cumulonimbus, cirrus, fog bank, storm front, sea of clouds, contrail.</p></div>
+      </article>
+      <article class="cc sm">
+        <div class="media"><video data-src="media/jets.mp4" poster="images/jets_poster.jpg" muted loop playsinline preload="none" aria-label="The Tornado preset"></video><span class="cap">Tornado</span></div>
+        <div class="meta"><div class="ch"><b>12</b><h3>Jets &amp; Vortices</h3></div><p>Flamethrower, rocket and jet engines, afterburner, tornado, fire tornado, waterspout.</p></div>
+      </article>
+      <article class="cc sm">
+        <div class="media"><video data-src="media/magic.mp4" poster="images/magic_poster.jpg" muted loop playsinline preload="none" aria-label="The Magic Portal preset"></video><span class="cap">Magic Portal</span></div>
+        <div class="meta"><div class="ch"><b>18</b><h3>Magic</h3></div><p>Colored fires, soul flame, magic portal, energy blast, plasma burst, frost breath, poison cloud.</p></div>
+      </article>
+      <article class="cc sm">
+        <div class="media"><video data-src="media/liquids.mp4" poster="images/liquids_poster.jpg" muted loop playsinline preload="none" aria-label="The Lava Fountain preset"></video><span class="cap">Lava Fountain</span></div>
+        <div class="meta"><div class="ch"><b>27</b><h3>Liquids</h3></div><p>Ink in water, pours, waterfall, geyser, dam break, honey, lava. <em>Imitated with a heavy fluid: no free surface or droplets.</em></p></div>
+      </article>
+    </div>
+    <div class="marquee">
+      <p class="sr">All 169 presets: Campfire, Torch, Bonfire, Windy Fire, Candle, Match, Brazier, Fire Plume, Fuel Fire, Vehicle Fire, Aircraft Fire, House Fire, Indoor Fire, Wildfire, Debris Fire, Fire Ring, Fire Burst, Fire Shockwave, Gas Burner, Fireplace, Lighter, Barrel Fire, Wall Of Fire, Road Flare, Molotov Cocktail, Burning Tree, Falling Wreck, Burning Shell, Fading Fire Wall, Flame Rail, Burn Off, Cutaway Fire, Ember Fire, Grinder Sparks, Fireball, Explosion, Mushroom Cloud, Grenade, C4, Semtex, TNT, Gunpowder, Nitroglycerine, Anti-Personnel Mine, Anti-Tank Mine, Artillery Strike, Missile Strike, Tank Explosion, Munitions Cook-Off, Hollywood Explosion, Mid-Air Explosion, Gasoline Explosion, Grease Fireball, Jet Fuel Explosion, House Explosion, Plane Explosion, Industrial Explosion, Nuclear Blast (Earth), Nuclear Blast (Water), Building Implosion, Dynamite, Car Bomb, Napalm Strike, Fuel Tank Blast, Oil Barrel, Grain Dust Explosion, Pyroclastic Flow, Carved Blast, Pixel Blast, Debris Blast, Firework Shell, Cinematic Blast, Cumulus Cloud, Cumulonimbus, Cirrus Cloud, Aircraft Contrail, Stratus Layer, Fog Bank, Storm Front, Sea Of Clouds, Eroded Cloud, Crisp Cumulus, Billow Fog, Lit Thunderhead, Smoke Column, Black Smoke, Steam, Smoke Grenade, Dust Impact, Industrial Chimney, Smoke Plume, Cigarette Smoke, Ground Fog, Dust Shockwave, Incense, Steam Vent, Exhaust Fumes, Volcano Ash Plume, Sandstorm, Colored Smoke, Fog Machine, Dry Ice Fog, Snow Avalanche, Clear Bubble, Steam Pipe, Guided Smoke, Churning Plume, Toxic Smog, Mixing Smoke, Stage Beams, Studio Smoke, Ash Fall, Flamethrower, Rocket Engine, Tornado, Dust Devil, Jet Engine, Afterburner, Fire Tornado, Waterspout, Steam Jet, Streak Jet, Meteor, Ember Tornado, Blue Fire, Green Fire, Purple Fire, Magic Portal, Energy Blast, Poison Cloud, Cyan Fire, Pink Fire, Golden Fire, Soul Flame, Dark Energy, Frost Breath, Plasma Burst, Toxic Blast, Morphing Orb, Spiral Flame, Frost Fire, Fairy Dust, Ink Drop, Blue Ink, Blood In Water, Milk In Water, Green Dye, Ink Stream, Water Pour, Tap Water, Waterfall, Fountain, Geyser, Water Jet, Water Splash, Dam Break, Wave Surge, Honey Pour, Oil Pour, Paint Pour, Milk Pour, Chocolate Pour, Slime, Mud Flow, Lava Flow, Lava Pour, Lava Fountain, Molten Metal, Paint Swirl.</p>
+      <div class="mq" aria-hidden="true"><div class="mq-t"><span>Campfire</span><span>Torch</span><span>Bonfire</span><span>Windy Fire</span><span>Candle</span><span>Match</span><span>Brazier</span><span>Fire Plume</span><span>Fuel Fire</span><span>Vehicle Fire</span><span>Aircraft Fire</span><span>House Fire</span><span>Indoor Fire</span><span>Wildfire</span><span>Debris Fire</span><span>Fire Ring</span><span>Fire Burst</span><span>Fire Shockwave</span><span>Gas Burner</span><span>Fireplace</span><span>Lighter</span><span>Barrel Fire</span><span>Wall Of Fire</span><span>Road Flare</span><span>Molotov Cocktail</span><span>Burning Tree</span><span>Falling Wreck</span><span>Burning Shell</span><span>Fading Fire Wall</span><span>Flame Rail</span><span>Burn Off</span><span>Cutaway Fire</span><span>Ember Fire</span><span>Grinder Sparks</span><span>Fireball</span><span>Explosion</span><span>Mushroom Cloud</span><span>Grenade</span><span>C4</span><span>Semtex</span><span>TNT</span><span>Gunpowder</span><span>Nitroglycerine</span><span>Anti-Personnel Mine</span><span>Anti-Tank Mine</span><span>Artillery Strike</span><span>Missile Strike</span><span>Tank Explosion</span><span>Munitions Cook-Off</span><span>Hollywood Explosion</span><span>Mid-Air Explosion</span><span>Gasoline Explosion</span><span>Grease Fireball</span><span>Jet Fuel Explosion</span><span>House Explosion</span><span>Plane Explosion</span><span>Industrial Explosion</span><span>Nuclear Blast (Earth)</span><span>Nuclear Blast (Water)</span><span>Building Implosion</span><span>Dynamite</span><span>Car Bomb</span><span>Napalm Strike</span><span>Fuel Tank Blast</span><span>Oil Barrel</span><span>Grain Dust Explosion</span><span>Pyroclastic Flow</span><span>Carved Blast</span><span>Pixel Blast</span><span>Debris Blast</span><span>Firework Shell</span><span>Cinematic Blast</span><span>Cumulus Cloud</span><span>Cumulonimbus</span><span>Cirrus Cloud</span><span>Aircraft Contrail</span><span>Stratus Layer</span><span>Fog Bank</span><span>Storm Front</span><span>Sea Of Clouds</span><span>Eroded Cloud</span><span>Crisp Cumulus</span><span>Billow Fog</span><span>Lit Thunderhead</span><span>Campfire</span><span>Torch</span><span>Bonfire</span><span>Windy Fire</span><span>Candle</span><span>Match</span><span>Brazier</span><span>Fire Plume</span><span>Fuel Fire</span><span>Vehicle Fire</span><span>Aircraft Fire</span><span>House Fire</span><span>Indoor Fire</span><span>Wildfire</span><span>Debris Fire</span><span>Fire Ring</span><span>Fire Burst</span><span>Fire Shockwave</span><span>Gas Burner</span><span>Fireplace</span><span>Lighter</span><span>Barrel Fire</span><span>Wall Of Fire</span><span>Road Flare</span><span>Molotov Cocktail</span><span>Burning Tree</span><span>Falling Wreck</span><span>Burning Shell</span><span>Fading Fire Wall</span><span>Flame Rail</span><span>Burn Off</span><span>Cutaway Fire</span><span>Ember Fire</span><span>Grinder Sparks</span><span>Fireball</span><span>Explosion</span><span>Mushroom Cloud</span><span>Grenade</span><span>C4</span><span>Semtex</span><span>TNT</span><span>Gunpowder</span><span>Nitroglycerine</span><span>Anti-Personnel Mine</span><span>Anti-Tank Mine</span><span>Artillery Strike</span><span>Missile Strike</span><span>Tank Explosion</span><span>Munitions Cook-Off</span><span>Hollywood Explosion</span><span>Mid-Air Explosion</span><span>Gasoline Explosion</span><span>Grease Fireball</span><span>Jet Fuel Explosion</span><span>House Explosion</span><span>Plane Explosion</span><span>Industrial Explosion</span><span>Nuclear Blast (Earth)</span><span>Nuclear Blast (Water)</span><span>Building Implosion</span><span>Dynamite</span><span>Car Bomb</span><span>Napalm Strike</span><span>Fuel Tank Blast</span><span>Oil Barrel</span><span>Grain Dust Explosion</span><span>Pyroclastic Flow</span><span>Carved Blast</span><span>Pixel Blast</span><span>Debris Blast</span><span>Firework Shell</span><span>Cinematic Blast</span><span>Cumulus Cloud</span><span>Cumulonimbus</span><span>Cirrus Cloud</span><span>Aircraft Contrail</span><span>Stratus Layer</span><span>Fog Bank</span><span>Storm Front</span><span>Sea Of Clouds</span><span>Eroded Cloud</span><span>Crisp Cumulus</span><span>Billow Fog</span><span>Lit Thunderhead</span></div></div>
+      <div class="mq rev" aria-hidden="true"><div class="mq-t"><span>Smoke Column</span><span>Black Smoke</span><span>Steam</span><span>Smoke Grenade</span><span>Dust Impact</span><span>Industrial Chimney</span><span>Smoke Plume</span><span>Cigarette Smoke</span><span>Ground Fog</span><span>Dust Shockwave</span><span>Incense</span><span>Steam Vent</span><span>Exhaust Fumes</span><span>Volcano Ash Plume</span><span>Sandstorm</span><span>Colored Smoke</span><span>Fog Machine</span><span>Dry Ice Fog</span><span>Snow Avalanche</span><span>Clear Bubble</span><span>Steam Pipe</span><span>Guided Smoke</span><span>Churning Plume</span><span>Toxic Smog</span><span>Mixing Smoke</span><span>Stage Beams</span><span>Studio Smoke</span><span>Ash Fall</span><span>Flamethrower</span><span>Rocket Engine</span><span>Tornado</span><span>Dust Devil</span><span>Jet Engine</span><span>Afterburner</span><span>Fire Tornado</span><span>Waterspout</span><span>Steam Jet</span><span>Streak Jet</span><span>Meteor</span><span>Ember Tornado</span><span>Blue Fire</span><span>Green Fire</span><span>Purple Fire</span><span>Magic Portal</span><span>Energy Blast</span><span>Poison Cloud</span><span>Cyan Fire</span><span>Pink Fire</span><span>Golden Fire</span><span>Soul Flame</span><span>Dark Energy</span><span>Frost Breath</span><span>Plasma Burst</span><span>Toxic Blast</span><span>Morphing Orb</span><span>Spiral Flame</span><span>Frost Fire</span><span>Fairy Dust</span><span>Ink Drop</span><span>Blue Ink</span><span>Blood In Water</span><span>Milk In Water</span><span>Green Dye</span><span>Ink Stream</span><span>Water Pour</span><span>Tap Water</span><span>Waterfall</span><span>Fountain</span><span>Geyser</span><span>Water Jet</span><span>Water Splash</span><span>Dam Break</span><span>Wave Surge</span><span>Honey Pour</span><span>Oil Pour</span><span>Paint Pour</span><span>Milk Pour</span><span>Chocolate Pour</span><span>Slime</span><span>Mud Flow</span><span>Lava Flow</span><span>Lava Pour</span><span>Lava Fountain</span><span>Molten Metal</span><span>Paint Swirl</span><span>Smoke Column</span><span>Black Smoke</span><span>Steam</span><span>Smoke Grenade</span><span>Dust Impact</span><span>Industrial Chimney</span><span>Smoke Plume</span><span>Cigarette Smoke</span><span>Ground Fog</span><span>Dust Shockwave</span><span>Incense</span><span>Steam Vent</span><span>Exhaust Fumes</span><span>Volcano Ash Plume</span><span>Sandstorm</span><span>Colored Smoke</span><span>Fog Machine</span><span>Dry Ice Fog</span><span>Snow Avalanche</span><span>Clear Bubble</span><span>Steam Pipe</span><span>Guided Smoke</span><span>Churning Plume</span><span>Toxic Smog</span><span>Mixing Smoke</span><span>Stage Beams</span><span>Studio Smoke</span><span>Ash Fall</span><span>Flamethrower</span><span>Rocket Engine</span><span>Tornado</span><span>Dust Devil</span><span>Jet Engine</span><span>Afterburner</span><span>Fire Tornado</span><span>Waterspout</span><span>Steam Jet</span><span>Streak Jet</span><span>Meteor</span><span>Ember Tornado</span><span>Blue Fire</span><span>Green Fire</span><span>Purple Fire</span><span>Magic Portal</span><span>Energy Blast</span><span>Poison Cloud</span><span>Cyan Fire</span><span>Pink Fire</span><span>Golden Fire</span><span>Soul Flame</span><span>Dark Energy</span><span>Frost Breath</span><span>Plasma Burst</span><span>Toxic Blast</span><span>Morphing Orb</span><span>Spiral Flame</span><span>Frost Fire</span><span>Fairy Dust</span><span>Ink Drop</span><span>Blue Ink</span><span>Blood In Water</span><span>Milk In Water</span><span>Green Dye</span><span>Ink Stream</span><span>Water Pour</span><span>Tap Water</span><span>Waterfall</span><span>Fountain</span><span>Geyser</span><span>Water Jet</span><span>Water Splash</span><span>Dam Break</span><span>Wave Surge</span><span>Honey Pour</span><span>Oil Pour</span><span>Paint Pour</span><span>Milk Pour</span><span>Chocolate Pour</span><span>Slime</span><span>Mud Flow</span><span>Lava Flow</span><span>Lava Pour</span><span>Lava Fountain</span><span>Molten Metal</span><span>Paint Swirl</span></div></div>
+    </div>
+    <p class="note">Every loop on this page is the add-on drawing in Blender's own viewport. The explosions run at a Time Scale of 0.6 and the Suzanne fire at 0.4, for slow motion.</p>
+  </section>
+
+  <!-- The film section stays hidden while data-yt is empty; a YouTube video id there shows it (then measure the page
+       height again: it grows by this section). -->
+  <section class="sec" id="watch" hidden>
+    <div class="kick">Watch</div>
+    <h2>See it <em>move.</em></h2>
+    <div class="film" id="film" data-yt="" role="button" tabindex="0" aria-label="Play the Combust GPU film">
+      <img src="images/film_poster.jpg" alt="An explosion rolling up into dark smoke in the Blender viewport" loading="lazy">
+      <span class="play" aria-hidden="true"></span>
+      <div class="ttl"><b>Combust GPU · the film</b><span>Real viewport footage · YouTube, privacy-enhanced mode</span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="nodes">
+    <div class="split">
+      <div>
+        <div class="kick"><i>04</i>Nodes or sidebar</div>
+        <h2>Go deep with nodes. <em>Or never open them.</em></h2>
+      </div>
+      <div>
+        <p>Every effect is a node tree, and every setting of it is also in the sidebar. Open the Combust node workspace when you want more: chain shapes for emitters and colliders, add forces, and drive emitters and forces over time with modulators.</p>
+        <div class="tabs-l">The sidebar · nine tabs</div>
+        <div class="tabs"><span>Presets</span><span>Solver</span><span>Sources</span><span>Forces</span><span>Fire</span><span>Look</span><span>Bake</span><span>Export</span><span>Info</span></div>
+      </div>
+    </div>
+    <div class="media r169 wide-media">
+      <video data-src="media/ui_nodes.mp4" poster="images/ui_nodes_poster.jpg" muted loop playsinline preload="none" aria-label="The Combust node workspace: the emitter's Fuel raised while the fire answers live"></video>
+      <span class="cap"><span class="dot"></span>Combust node workspace · the emitter's Fuel raised while the fire answers live</span>
+    </div>
+    <div class="nodes">
+      <div class="ng"><div class="h"><span>Simulation</span><b>2</b></div><p>Combust Solver, Combustion</p></div>
+      <div class="ng"><div class="h"><span>Sources</span><b>2</b></div><p>Volume Emitter, Particles</p></div>
+      <div class="ng"><div class="h"><span>Shapes</span><b>7</b></div><p>Primitive, Object, Burst and Noise Shape, Shape Blend, Shape Modifier, Shape Transform</p></div>
+      <div class="ng"><div class="h"><span>Forces</span><b>10</b></div><p>Turbulence, Disturbance, Wind, Vortex, Toroidal, Point, Directional and Line Force, Vector Field, Eddies</p></div>
+      <div class="ng"><div class="h"><span>Colliders</span><b>1</b></div><p>Collider: primitives or meshes, and moving objects push the flow</p></div>
+      <div class="ng"><div class="h"><span>Output</span><b>4</b></div><p>Combust Output, Viewport Shading, Volume Filters, Sprite Output</p></div>
+      <div class="ng"><div class="h"><span>Modulators</span><b>8</b></div><p>Value, Time, Oscillator, Math, Cycle, Time Offset, Signal Mix, Envelope</p></div>
+      <div class="ng total"><b>34</b><span>Nodes in seven groups</span></div>
+    </div>
+  </section>
+
+  <section class="sec band" id="detail">
+    <div class="kick"><i>05</i>Beyond the preset</div>
+    <h2>Sparks, color and <em>your own objects.</em></h2>
+    <div class="feats">
+      <article class="fc">
+        <div class="media"><video data-src="media/particles.mp4" poster="images/particles_poster.jpg" muted loop playsinline preload="none" aria-label="The Ember Fire preset, embers riding the plume"></video><span class="cap">Ember Fire · Combust look</span></div>
+        <div class="meta"><div class="k">Particles</div><h3>Sparks, embers, ash and debris</h3><p>Up to four particle systems per effect. They spawn from emitters, flames or smoke, follow the flow as closely as you ask, fall, bounce and change color as they age. Debris can draw its own line of smoke.</p></div>
+      </article>
+      <article class="fc">
+        <div class="media"><video data-src="media/colored.mp4" poster="images/colored_poster.jpg" muted loop playsinline preload="none" aria-label="The Mixing Smoke preset: red, yellow and blue smoke mixing"></video><span class="cap">Mixing Smoke · Cinematic look</span></div>
+        <div class="meta"><div class="k">Colored smoke</div><h3>Colors that mix as they flow</h3><p>Give each emitter its own smoke color and watch the colors mix where the smoke meets. A bake keeps the colors and brings them to the Volume's material.</p></div>
+      </article>
+      <article class="fc">
+        <div class="media"><video data-src="media/quick.mp4" poster="images/quick_poster.jpg" muted loop playsinline preload="none" aria-label="Combust Fire from Quick Effects on Blender's monkey head, with a Shape Blend node so flames and embers rise from the crown"></video><span class="cap">Combust Fire on Suzanne + Shape Blend · Night look</span></div>
+        <div class="meta"><div class="k">Quick Effects</div><h3>Set your own objects on fire</h3><p>Select any mesh, curve or text object and choose <strong>Object › Quick Effects › Combust Fire</strong>. The domain is sized to the object and its animation, and moving objects push the smoke.</p></div>
+      </article>
+      <article class="fc">
+        <div class="filters">
+          <div class="flt"><i>01</i><b>Sharpen</b><span>Crisper detail; negative values blur</span></div>
+          <div class="flt"><i>02</i><b>Dilate</b><span>Grows the smoke by up to 4 voxels, or erodes it</span></div>
+          <div class="flt"><i>03</i><b>Motion Blur</b><span>Smears the smoke along its velocity</span></div>
+          <div class="flt"><i>04</i><b>Post Modulation</b><span>Changes one field by another, say thins smoke where it is hot</span></div>
+          <div class="flt"><i>05</i><b>Slice</b><span>Keeps only a band of the smoke</span></div>
+        </div>
+        <div class="meta"><div class="k">Volume Filters</div><h3>Shape the finished smoke</h3><p>Filters work on a copy of the result, so the simulation stays the same. They show at once on a live effect, and a bake stores the filtered smoke.</p></div>
+      </article>
+    </div>
+    <div class="more">
+      <div class="pt"><div class="ic"><svg><use href="#i-follow"/></svg></div><h3>Follow Domain</h3><p>A small simulation window travels with a falling object. Falling Wreck falls about 80 m in a 36 m window and uses 0.28 GB instead of 1.53 GB.</p></div>
+      <div class="pt"><div class="ic"><svg><use href="#i-glow"/></svg></div><h3>Inner Glow</h3><p>Fireballs glow through their own dark soot, so cold soot reads as dark cracks. A bake stores the glow for the Volume's material.</p></div>
+      <div class="pt"><div class="ic"><svg><use href="#i-light"/></svg></div><h3>Scene Lights</h3><p>Up to four of your Point, Spot, Sun or Area lights light the smoke in the viewport and in sprites.</p></div>
+      <div class="pt"><div class="ic"><svg><use href="#i-shapes"/></svg></div><h3>Shapes and forces</h3><p>Join, carve and morph emitter shapes with nodes. Steer the flow with a Line Force, an <code>.fga</code> vector field or Eddies.</p></div>
+      <div class="pt"><div class="ic"><svg><use href="#i-ramp"/></svg></div><h3>Ramps and masks</h3><p>Color flames and smoke by temperature or density. Ramps change the picture, not the simulation, so they show at once, even on a bake.</p></div>
+      <div class="pt"><div class="ic"><svg><use href="#i-learn"/></svg></div><h3>A tutorial inside</h3><p>New here? Eleven steps, about ten minutes, take you from a preset to a render, in a scene of its own.</p></div>
+    </div>
+  </section>
+
+  <section class="sec" id="bake">
+    <div class="kick"><i>06</i>Bake to OpenVDB</div>
+    <h2>From the viewport <em>to OpenVDB.</em></h2>
+    <p class="lead">Press <strong>Bake</strong> and every frame is written to OpenVDB next to your .blend. Combust then adds a Volume object with a ready material, which Cycles and EEVEE render like any other object.</p>
+    <div class="media r1610 wide-media">
+      <video data-src="media/ui_bake.mp4" poster="images/ui_bake_poster.jpg" muted loop playsinline preload="none" aria-label="The Campfire preset baked from the sidebar's Bake panel, then its baked frames scrubbed back and forth"></video>
+      <span class="cap"><span class="dot"></span>Bake panel · the bake as a time-lapse, then the baked frames scrubbed both ways</span>
+    </div>
+    <div class="pipe">
+      <div class="st"><span class="n">01</span><div class="ic"><svg><use href="#i-flame"/></svg></div><h3>Simulate</h3><p>Live on the GPU, or on every CPU core.</p></div>
+      <div class="st"><span class="n">02</span><div class="ic"><svg><use href="#i-disk"/></svg></div><h3>Bake</h3><p>One OpenVDB file per frame. Esc cancels and keeps what is written.</p></div>
+      <div class="st"><span class="n">03</span><div class="ic"><svg><use href="#i-scrub"/></svg></div><h3>Play back</h3><p>Scrub forwards and backwards. Nothing is simulated, and the solver's memory is released.</p></div>
+      <div class="st"><span class="n">04</span><div class="ic"><svg><use href="#i-render"/></svg></div><h3>Render</h3><p>A Volume object and material, ready for Cycles and EEVEE.</p></div>
+    </div>
+    <div class="fields"><span>Grids in the bake</span><span class="chip">Density</span><span class="chip">Temperature</span><span class="chip">Flame</span><span class="chip">Fuel</span><span class="chip">Velocity</span></div>
+    <div class="list2">
+      <p>Frame Step writes a VDB every few frames to save disk space; baked playback keeps every frame.</p>
+      <p>With Velocity in the bake and Motion Blur on, Cycles blurs the smoke as far as it moves.</p>
+      <p>A bake made before the first save moves next to the .blend when you save it.</p>
+      <p>Changes in the Look tab apply to baked playback at once.</p>
+    </div>
+  </section>
+
+  <section class="sec band" id="sprites">
+    <div class="kick"><i>07</i>Sprite sheets</div>
+    <h2>Flipbooks <em>from any effect.</em></h2>
+    <div class="sprites">
+      <div class="flip-w">
+        <div class="flip" role="img" aria-label="An 8 by 8 sprite sheet of the Explosion preset, played as a flipbook"></div>
+        <span class="cap">Played from the sheet</span>
+        <div class="flip-c">Explosion · 8 × 8 sheet · 64 frames · 4096 px</div>
+      </div>
+      <div>
+        <p class="lead">Render any effect, simulated or baked, to flipbook sheets or image sequences in PNG, TGA, EXR or layered EXR. Pick from 16 passes, make the loop seamless, then drop the sheet on a plane and watch it play on the timeline.</p>
+        <div class="chips">
+          <span class="chip hot">Beauty</span><span class="chip">Smoke</span><span class="chip">Emissive</span><span class="chip">Scatter</span><span class="chip">Direct</span><span class="chip">Ambient</span><span class="chip">Albedo</span><span class="chip">Alpha</span><span class="chip">Depth</span><span class="chip">Motion</span><span class="chip">Six-Way</span><span class="chip">Normal From Six-Way</span><span class="chip">Normal Gradient</span><span class="chip">Smoke Mask</span><span class="chip">Flame Mask</span><span class="chip">Temperature Mask</span>
+        </div>
+        <p class="note">Finish adds bloom, vignette, pixelate and posterize, and Remap recolors with a ramp or a palette. The sheets have not been imported into Unity or Unreal yet, so treat their engine layouts as untested.</p>
+      </div>
+    </div>
+    <div class="passes">
+      <img src="images/sprite_passes.jpg" alt="One frame of the Explosion sprite sheet in eight passes" loading="lazy">
+      <div class="passes-l"><span>Beauty</span><span>Emissive</span><span>Smoke</span><span>Alpha</span><span>Depth</span><span>Motion</span><span>Normal (six-way)</span><span>Temperature mask</span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="specs">
+    <div class="kick"><i>08</i>Specifications</div>
+    <h2>What you need. <em>What you get.</em></h2>
+    <div class="specs-g">
+      <div class="specs">
+        <div class="row"><div>Version</div><div><span data-release="version"></span> <span class="d">· tested on Blender 5.2</span></div></div>
+        <div class="row"><div>Blender</div><div>4.5 LTS or newer. This release was tested on Blender 5.2 only.</div></div>
+        <div class="row"><div>Tested on</div><div>Windows with an NVIDIA GPU, OpenGL and Vulkan. Other systems are not tested yet; Combust switches to the CPU if the GPU fails.</div></div>
+        <div class="row"><div>Graphics</div><div>A card with 6 GB of memory or more is recommended. Without a usable GPU, the CPU solver runs the same simulation at a lower resolution, much slower.</div></div>
+        <div class="row"><div>Solver</div><div>Staggered-grid fluid solver with multigrid pressure projection, in GPU compute shaders with sparse tiles</div></div>
+        <div class="row"><div>Output</div><div>OpenVDB with a Volume object and material · sprite sheets and sequences with 16 passes · Gaussian splat sequences (experimental)</div></div>
+        <div class="row"><div>Content</div><div>169 presets in 7 categories · 34 nodes · look presets · an in-app tutorial</div></div>
+        <div class="row"><div>Install</div><div><code data-release="zip"></code> from Edit › Preferences › Get Extensions › Install from Disk. Do not unzip it.</div></div>
+        <div class="row"><div>Licence</div><div>The add-on is GPL-3.0-or-later. The renders, VDB files and sprite sheets you make are yours.</div></div>
+      </div>
+      <div class="side">
+        <div class="card hot">
+          <h3>Recent versions</h3>
+          <div class="ver"><b>1.15.2</b><p>Blast joins the Look Presets: fireballs in heavy, crisp smoke, colored by its heat. No preset starts on it; apply it to any effect in one click.</p></div>
+          <div class="ver"><b>1.15.0</b><p>Every preset starts on the look picked for it, and all 169 gallery previews were drawn again with it. The simulations did not change.</p></div>
+          <a class="more-l" href="docs.html#changelog">Full changelog</a>
+        </div>
+        <div class="card">
+          <h3>What it does not do</h3>
+          <ul>
+            <li>In the viewport and in sprites, particles do not light the smoke.</li>
+            <li>Scene Lights match a render's direction and falloff, not its brightness.</li>
+            <li>No true liquid simulation: the Liquids presets imitate a liquid with a heavy fluid.</li>
+            <li>Sprites have not been imported into Unity or Unreal yet.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec band" id="faq">
+    <div class="kick"><i>09</i>FAQ</div>
+    <h2>Questions.</h2>
+    <div class="faq">
+      <div class="faq-q" role="tablist" aria-label="Questions">
+        <button role="tab" aria-selected="true" aria-controls="a1" id="q1">Do I need an NVIDIA card?<i></i></button>
+        <button role="tab" aria-selected="false" aria-controls="a2" id="q2">Does it work in Cycles and EEVEE?<i></i></button>
+        <button role="tab" aria-selected="false" aria-controls="a3" id="q3">Do I have to use nodes?<i></i></button>
+        <button role="tab" aria-selected="false" aria-controls="a4" id="q4">Can I sell what I make?<i></i></button>
+        <button role="tab" aria-selected="false" aria-controls="a5" id="q5">Can it make real liquids?<i></i></button>
+        <button role="tab" aria-selected="false" aria-controls="a6" id="q6">Unity or Unreal?<i></i></button>
+        <button role="tab" aria-selected="false" aria-controls="a7" id="q7">Will older scenes open?<i></i></button>
+        <button role="tab" aria-selected="false" aria-controls="a8" id="q8">How do I install it?<i></i></button>
+        <button role="tab" aria-selected="false" aria-controls="a9" id="q9">Is there a tutorial?<i></i></button>
+      </div>
+      <div class="faq-a">
+        <div class="on" role="tabpanel" id="a1" aria-labelledby="q1" data-n="01"><div class="k">Hardware</div><h3>Do I need an NVIDIA card?</h3><p>No card is required: without a usable GPU, Combust simulates on all CPU cores, more slowly, and says so. It was tested only on NVIDIA under Windows, so AMD, Intel and Mac are not promised yet.</p></div>
+        <div role="tabpanel" id="a2" aria-labelledby="q2" data-n="02"><div class="k">Rendering</div><h3>Does it work in Cycles and EEVEE?</h3><p>Yes. Every bake gets a ready Volume object and material that render in both.</p></div>
+        <div role="tabpanel" id="a3" aria-labelledby="q3" data-n="03"><div class="k">Workflow</div><h3>Do I have to use nodes?</h3><p>No. Everything is in the sidebar, in nine tabs: emitters, forces, combustion, look, bake and more. The node system is there when you want to go deeper, but you never have to open it.</p></div>
+        <div role="tabpanel" id="a4" aria-labelledby="q4" data-n="04"><div class="k">Licence</div><h3>Can I use what I make in commercial work?</h3><p>Yes. Renders, VDB files and sprite sheets you make are yours. The GPL covers the add-on's code, not your output.</p></div>
+        <div role="tabpanel" id="a5" aria-labelledby="q5" data-n="05"><div class="k">Limits</div><h3>Can it make real liquids?</h3><p>No. The Liquids presets imitate liquids with a heavy fluid, so there is no free surface, no droplets and no reflections. Ink in water behaves this way in real life; the others borrow its motion.</p></div>
+        <div role="tabpanel" id="a6" aria-labelledby="q6" data-n="06"><div class="k">Game engines</div><h3>Do the sprites work in Unity or Unreal?</h3><p>The sheets are ordinary images, with optional six-way, normal and motion passes. They have not been imported into Unity or Unreal yet, so neither engine is promised: treat the engine layouts as untested.</p></div>
+        <div role="tabpanel" id="a7" aria-labelledby="q7" data-n="07"><div class="k">Updates</div><h3>Will my scenes open in a newer version?</h3><p>Effects saved with older versions load. The changelog in the documentation lists what each version changes.</p></div>
+        <div role="tabpanel" id="a8" aria-labelledby="q8" data-n="08"><div class="k">Install</div><h3>How do I install it?</h3><p>In Blender open <strong>Edit › Preferences › Get Extensions</strong>, choose <strong>Install from Disk</strong> in the menu at the top right and pick <code data-release="zip"></code>. Do not unzip it.</p></div>
+        <div role="tabpanel" id="a9" aria-labelledby="q9" data-n="09"><div class="k">Learning</div><h3>Is there a tutorial?</h3><p>Yes, inside Blender. Click <strong>New here? Start the Tutorial</strong> at the top of the Combust tab: eleven steps, about ten minutes, from a preset to a render, in a scene of its own.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <svg class="mark" viewBox="0 0 150 160" aria-hidden="true"><use href="#mark"/></svg>
+    <div class="kick">Combust GPU · Blender 4.5+</div>
+    <h2>Press <em>Play.</em></h2>
+    <p>169 presets, one click each, simulating live on your GPU. The full user guide covers every tab, node and setting.</p>
+    <div class="ctas"><a class="btn" href="docs.html">Read the documentation <svg><use href="#i-out"/></svg></a><a class="btn ghost" href="docs.html#changelog">Changelog</a></div>
+  </section>
+
+  <footer>
+    <div><a class="logo" href="#top" aria-label="Combust GPU"><svg viewBox="0 0 960 160"><use href="#logo"/></svg></a><div class="by">Made by Blender Procedural</div></div>
+    <div class="meta">Version <span data-release="version"></span> · Blender 4.5+<br><a href="docs.html">Documentation</a> · <a href="docs.html#changelog">Changelog</a> · © 2026 Blender Procedural</div>
+  </footer>
+</main>
+
+<script>
+  // the version and zip name come from release.js, the one place they are written
+  (function () {
+    var r = window.COMBUST_RELEASE || {};
+    [].forEach.call(document.querySelectorAll("[data-release]"), function (el) { el.textContent = r[el.getAttribute("data-release")] || ""; });
+  })();
+  // loops load and play only while they are on screen; with reduced motion they wait for a click
+  (function () {
+    var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var vids = [].slice.call(document.querySelectorAll("video[data-src]"));
+    function load(v) { if (!v.getAttribute("src")) { v.src = v.getAttribute("data-src"); } }
+    function play(v) { load(v); var p = v.play(); if (p && p.catch) { p.catch(function () {}); } }
+    vids.forEach(function (v) {
+      v.addEventListener("click", function () { if (v.paused) { play(v); } else { v.pause(); } });
+    });
+    if (still) return;
+    if (!("IntersectionObserver" in window)) { vids.forEach(play); return; }
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { play(e.target); } else if (e.target.getAttribute("src")) { e.target.pause(); } });
+    }, { rootMargin: "200px 0px" });
+    vids.forEach(function (v) { io.observe(v); });
+  })();
+  // FAQ: one answer at a time, in a panel as tall as the longest, so the page never changes height
+  (function () {
+    var qs = [].slice.call(document.querySelectorAll(".faq-q [role=tab]"));
+    function pick(q) {
+      qs.forEach(function (o) {
+        var on = o === q;
+        o.setAttribute("aria-selected", on ? "true" : "false");
+        document.getElementById(o.getAttribute("aria-controls")).classList.toggle("on", on);
+      });
+    }
+    qs.forEach(function (q, i) {
+      q.addEventListener("click", function () { pick(q); });
+      q.addEventListener("keydown", function (e) {
+        var k = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+        if (k) { e.preventDefault(); var n = qs[(i + k + qs.length) % qs.length]; n.focus(); pick(n); }
+      });
+    });
+  })();
+  // in-page links scroll; inside the store's frame other links open in a new tab, and the height goes to the parent
+  (function () {
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("a");
+      if (!a) return;
+      var href = a.getAttribute("href") || "";
+      if (href.charAt(0) === "#") {
+        var t = document.getElementById(href.slice(1));
+        if (t) { e.preventDefault(); t.scrollIntoView({ behavior: "smooth", block: "start" }); }
+        return;
+      }
+      if (window.self !== window.top) { a.target = "_blank"; a.rel = "noopener"; }
+    });
+    if (window.self === window.top) return;
+    function post() {
+      try { parent.postMessage({ type: "combustgpu-height", height: document.documentElement.scrollHeight }, "*"); } catch (err) {}
+    }
+    window.addEventListener("load", post);
+    if (window.ResizeObserver) new ResizeObserver(post).observe(document.body);
+  })();
+  // the film: its section shows only once data-yt holds a YouTube video id; the player (privacy-enhanced mode)
+  // replaces the poster on the first press
+  (function () {
+    var f = document.getElementById("film"); if (!f) return;
+    if ((f.getAttribute("data-yt") || "").trim()) { document.getElementById("watch").hidden = false; }
+    function play() {
+      var id = f.getAttribute("data-yt");
+      if (!id || f.classList.contains("on")) return;
+      var p = document.createElement("iframe");
+      p.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0&modestbranding=1&playsinline=1";
+      p.title = "Combust GPU film";
+      p.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+      p.setAttribute("allowfullscreen", "");
+      f.appendChild(p);
+      f.classList.add("on");
+    }
+    f.addEventListener("click", play);
+    f.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); play(); } });
+  })();
+</script>
+</body>
+</html>

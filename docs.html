@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Combust GPU documentation</title>
+<meta name="description" content="The Combust GPU user guide: installation, the preset gallery, look presets, nodes, baking to OpenVDB, sprite export, particles, troubleshooting, all 169 presets and the changelog.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 160'%3E%3Cpath fill='%23FF6A1E' d='M89.1 6C107.6 33 147.5 61.5 143.3 105C140.4 141 111.9 156 72 156C32.1 156 .8 138 2.2 102C3.6 66 58.5 45 89.1 6Z'/%3E%3Cpath fill='%23FFEBC8' d='M86 60C96.1 76.2 117.1 93.3 114.8 119.4C113.2 141 97.2 150 74.9 150C52.5 150 35 139.2 35.8 117.6C36.6 96 68.1 83.4 86 60Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;family=Barlow:wght@400;500;600&amp;display=swap">
+<script src="release.js"></script>
+<style>
+  :root { --bg: #000; --soot: #12100e; --soot2: #181513; --line: rgba(244,236,226,.09); --line2: rgba(244,236,226,.16);
+          --bone: #f4ece2; --text: #b2aaa2; --dim: #7f776f; --ember: #ff5a14;
+          --display: "Barlow Condensed", "Bahnschrift", "Arial Narrow", sans-serif; --body: "Barlow", "Segoe UI", system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; background: var(--bg); }
+  body { margin: 0; color: var(--text); background: var(--bg); font: 400 16px/1.7 var(--body); -webkit-font-smoothing: antialiased; }
+  a { color: var(--bone); text-decoration-color: rgba(255,90,20,.6); text-underline-offset: 3px; }
+  a:hover { color: var(--ember); }
+  .top { position: sticky; top: 0; z-index: 5; background: rgba(0,0,0,.84); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+         border-bottom: 1px solid var(--line); }
+  .top .in { max-width: 1180px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .top .logo svg { width: 168px; height: 28px; color: var(--bone); display: block; }
+  .top .r { display: flex; align-items: center; gap: 18px; font: 600 12px/1 var(--display); letter-spacing: .2em; text-transform: uppercase; color: var(--dim); }
+  .top .r a { text-decoration: none; color: var(--bone); border: 1px solid var(--line2); border-radius: 20px; padding: 8px 12px; }
+  .top .r a:hover { border-color: var(--ember); color: var(--ember); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 48px 24px 96px; display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 56px; }
+  nav { position: sticky; top: 84px; align-self: start; max-height: calc(100vh - 100px); overflow: auto; font-size: 14px; padding-right: 8px; }
+  nav b { display: block; font: 600 11px/1 var(--display); letter-spacing: .24em; text-transform: uppercase; color: var(--ember); margin: 0 0 12px; }
+  nav b + b, nav a + b { margin-top: 22px; }
+  nav a { display: block; color: var(--text); text-decoration: none; padding: 3px 0 3px 10px; border-left: 1px solid var(--line); }
+  nav a:hover { color: var(--bone); border-left-color: var(--ember); }
+  main { min-width: 0; }
+  .hero-d { padding-bottom: 28px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .kick { font: 600 12px/1 var(--display); letter-spacing: .3em; text-transform: uppercase; color: var(--ember); }
+  h1 { font: 700 54px/.95 var(--display); letter-spacing: .03em; text-transform: uppercase; color: var(--bone); margin: 14px 0 16px; }
+  .hero-d p { font-size: 18px; max-width: 760px; }
+  .hero-d .meta { margin-top: 14px; font: 600 12px/1.6 var(--display); letter-spacing: .2em; text-transform: uppercase; color: var(--dim); }
+  .hero-d .meta span { color: var(--bone); }
+  h2 { font: 700 34px/1 var(--display); letter-spacing: .04em; text-transform: uppercase; color: var(--bone); margin: 64px 0 16px;
+       padding-top: 30px; border-top: 1px solid var(--line); scroll-margin-top: 80px; }
+  h2::before { content: ""; display: block; width: 40px; height: 2px; background: var(--ember); margin: -31px 0 29px; }
+  h3 { font: 600 21px/1.15 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--bone); margin: 34px 0 10px; scroll-margin-top: 80px; }
+  h3 .n { color: var(--ember); margin-left: 6px; }
+  h4 { font: 600 14px/1 var(--display); letter-spacing: .2em; text-transform: uppercase; color: var(--ember); margin: 22px 0 8px; scroll-margin-top: 80px; }
+  p, li { color: var(--text); }
+  strong { color: var(--bone); font-weight: 600; }
+  code { font: 500 .88em/1 var(--body); color: var(--bone); background: var(--soot2); border: 1px solid var(--line2); border-radius: 4px; padding: 2px 6px; }
+  ul, ol { padding-left: 22px; }
+  li { margin: 5px 0; }
+  li::marker { color: var(--ember); }
+  .tw { overflow-x: auto; margin: 16px 0 8px; border: 1px solid var(--line); border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-top: 1px solid var(--line); }
+  thead th { border-top: 0; font: 600 11px/1.3 var(--display); letter-spacing: .2em; text-transform: uppercase; color: var(--dim); background: rgba(255,255,255,.02); }
+  td:first-child { color: var(--bone); }
+  .plist { font-size: 14.5px; line-height: 1.85; }
+  #changelog ~ h3 { font-size: 26px; color: var(--ember); margin-top: 40px; }
+  .cl-note { font-size: 14px; color: var(--dim); }
+  footer { max-width: 1180px; margin: 0 auto; padding: 28px 24px 40px; border-top: 1px solid var(--line); display: flex; justify-content: space-between;
+           font: 600 11px/1.8 var(--display); letter-spacing: .2em; text-transform: uppercase; color: var(--dim); }
+  footer a { text-decoration: none; }
+  @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; gap: 28px; } nav { position: static; max-height: none; } h1 { font-size: 40px; } .top .r .v { display: none; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="cg-flame" x1="0" y1="6" x2="0" y2="156" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFC45C"/><stop offset=".5" stop-color="#FF8A2B"/><stop offset="1" stop-color="#FF4E12"/>
+    </linearGradient>
+    <symbol id="mark" viewBox="0 0 150 160">
+      <path fill="url(#cg-flame)" d="M89.1 6C107.6 33 147.53 61.5 143.25 105C140.4 141 111.9 156 72 156C32.1 156 .75 138 2.18 102C3.6 66 58.46 45 89.1 6Z"/>
+      <path fill="#FFEBC8" fill-opacity=".95" d="M86.02 60C96.1 76.2 117.14 93.3 114.75 119.4C113.15 141 97.19 150 74.85 150C52.51 150 34.95 139.2 35.75 117.6C36.55 96 68.07 83.4 86.02 60Z"/>
+    </symbol>
+    <symbol id="logo" viewBox="0 0 960 160">
+      <use href="#mark" width="150" height="160"/>
+      <g transform="translate(178 50)" fill="none" stroke="currentColor" stroke-width="18" stroke-linejoin="miter" stroke-miterlimit="4">
+        <path d="M74 9H33A24 24 0 0 0 9 33V67A24 24 0 0 0 33 91H74"/>
+        <path transform="translate(92 0)" d="M33 9H45A24 24 0 0 1 69 33V67A24 24 0 0 1 45 91H33A24 24 0 0 1 9 67V33A24 24 0 0 1 33 9Z"/>
+        <path transform="translate(188 0)" fill="currentColor" stroke="none" d="M0 100V0H20.1L48 44.2L75.9 0H96V100H78V28.5L48 76L18 28.5V100Z"/>
+        <path transform="translate(302 0)" d="M9 91V9H42A19 19 0 0 1 61 28V29A19 19 0 0 1 42 48H9M9 48H44A21 21 0 0 1 65 69V70A21 21 0 0 1 44 91H9Z"/>
+        <path transform="translate(394 0)" d="M9 0V67A24 24 0 0 0 33 91H41A24 24 0 0 0 65 67V0"/>
+        <path transform="translate(486 0)" d="M72 9H29A20 20 0 0 0 9 29A20 20 0 0 0 29 49H42A21 21 0 0 1 63 70A21 21 0 0 1 42 91H0"/>
+        <path transform="translate(576 0)" d="M0 9H72M36 9V100"/>
+      </g>
+      <rect x="852" y="75" width="105" height="50" rx="11" fill="#FF5A14"/>
+      <g transform="translate(866 85)" fill="none" stroke="#0B0908" stroke-width="6">
+        <path d="M24 3H10A7 7 0 0 0 3 10V20A7 7 0 0 0 10 27H14A7 7 0 0 0 21 20V16H13"/>
+        <path transform="translate(29 0)" d="M3 30V3H12A6 6 0 0 1 18 9V11A6 6 0 0 1 12 17H3"/>
+        <path transform="translate(55 0)" d="M3 0V20A7 7 0 0 0 10 27H12A7 7 0 0 0 19 20V0"/>
+      </g>
+    </symbol>
+</defs></svg>
+<div class="top"><div class="in">
+  <a class="logo" href="index.html" aria-label="Combust GPU product page"><svg viewBox="0 0 960 160"><use href="#logo"/></svg></a>
+  <div class="r"><span class="v">Documentation · version <span data-release="version"></span></span><a href="index.html">Product page</a></div>
+</div></div>
+<div class="wrap">
+<nav aria-label="Contents">
+<b>User guide</b>
+<a href="#requirements">Requirements</a>
+<a href="#installation">Installation</a>
+<a href="#quick-start">Quick start</a>
+<a href="#tutorial">Tutorial</a>
+<a href="#working-with-effects">Working with effects</a>
+<a href="#the-node-workspace">The node workspace</a>
+<a href="#the-sidebar">The sidebar</a>
+<a href="#emit-from-an-object">Emit from an object</a>
+<a href="#building-shapes">Building shapes</a>
+<a href="#forces">Forces</a>
+<a href="#baking-and-baked-playback">Baking and baked playback</a>
+<a href="#look-presets">Look presets</a>
+<a href="#color-ramps-and-masks">Color ramps and masks</a>
+<a href="#inner-glow">Inner Glow</a>
+<a href="#smoother-detail-at-high-resolution">Smoother detail at high resolution</a>
+<a href="#gaussian-splats-experimental">Gaussian Splats (experimental)</a>
+<a href="#particles">Particles</a>
+<a href="#colored-smoke">Colored smoke</a>
+<a href="#volume-filters">Volume filters</a>
+<a href="#scene-lights">Scene lights</a>
+<a href="#rendering">Rendering</a>
+<a href="#sprite-export">Sprite export</a>
+<a href="#following-a-moving-object">Following a moving object</a>
+<a href="#quality-and-speed">Quality and speed</a>
+<a href="#troubleshooting">Troubleshooting</a>
+<a href="#known-limits">Known limits</a>
+<b>Reference</b>
+<a href="#all-presets">All 169 presets</a>
+<a href="#changelog">Changelog</a>
+</nav>
+<main>
+<div class="hero-d">
+  <div class="kick">Documentation</div>
+  <h1>Combust GPU user guide</h1>
+  <p>Combust GPU is a real-time smoke and fire simulator for Blender. It runs on your GPU, falls back to all CPU cores when it has to, plays finished bakes without simulating, writes OpenVDB files that render in Cycles and EEVEE, and exports sprite sheets for game engines.</p>
+  <div class="meta">Version <span data-release="version"></span> · Blender 4.5 LTS or newer · tested on Blender 5.2</div>
+</div>
+<h2 id="requirements">Requirements</h2>
+<ul><li>Blender 4.5 LTS or newer. This release was tested on Blender 5.2 only, so older versions are not confirmed</li><li>For real-time speed: a graphics card with 6 GB of memory or more</li><li>Without a suitable GPU, the CPU solver runs the same simulation at a lower resolution, much slower</li></ul>
+<h2 id="installation">Installation</h2>
+<ol><li>In Blender, open <code>Edit &gt; Preferences &gt; Get Extensions</code>.</li><li>Open the menu at the top right and choose <strong>Install from Disk</strong>.</li><li>Select <code data-release="zip"></code>.</li></ol>
+<p><strong>Updating from an older version:</strong> uninstall the old version first, restart Blender, then install the new zip. Effects saved in older files load, but recreate them to get the current presets.</p>
+<h2 id="quick-start">Quick start</h2>
+<ol><li>In the 3D View press <code>N</code> and open the <strong>Combust</strong> tab.</li><li>Move the mouse over the preset tiles. Each one plays its animation under the mouse.</li><li>Click a preset. Combust creates the domain, the emitter and all settings at the 3D cursor, frames the effect and starts playing it.</li><li>Click another preset to try it. It takes the place of the first one.</li></ol>
+<p>The first start in a Blender session compiles the GPU programs, which takes a few seconds. Playback is smooth after that.</p>
+<p>You never have to open the node editor. Every setting of a preset is available in the sidebar.</p>
+<h2 id="tutorial">Tutorial</h2>
+<p>New to Combust GPU? Click <strong>New here? Start the Tutorial</strong> at the top of the Combust tab. It shows there until you make your first effect, and it is always at the top of the <strong>Info</strong> tab. In about ten minutes, eleven steps take you from a preset to a render: pick a preset, play and pause it, change how it moves and looks, try the quality levels, set an object of your own on fire, bake it, scrub the bake and see it rendered.</p>
+<ul><li>The tutorial runs in a scene of its own, <strong>Combust Tutorial</strong>, so your scene stays as it was. Switch back with the scene list at the top of the window.</li><li>A card at the bottom left of the 3D Viewport says what to do and why, and ticks each task off when you do it. Each step opens the sidebar tab it is about. The top of the sidebar shows the step and the same buttons as the card.</li><li>Stuck? <strong>Show Me</strong> does the current step for you. <strong>Skip</strong> moves on without doing it; <strong>Back</strong> goes back.</li><li>The step is saved with the file, so the tutorial goes on after you open the file again. The cross on the card, or the one beside the step at the top of the sidebar, ends it. Everything you made stays.</li></ul>
+<h2 id="working-with-effects">Working with effects</h2>
+<div class="tw"><table><thead><tr><th>To do this</th><th>Do this</th></tr></thead><tbody><tr><td>Try another preset</td><td>Click it. The current effect makes way, in the same place</td></tr><tr><td>Add a second effect</td><td>Hold Shift and click a preset</td></tr><tr><td>Delete an effect</td><td>Click <strong>Delete</strong> at the top of the sidebar. Your own objects stay, and Ctrl+Z brings the effect back</td></tr><tr><td>Switch between effects</td><td>Click the effect name at the top of the sidebar</td></tr><tr><td>See the nodes</td><td>Click <strong>Nodes</strong> under the effect name</td></tr><tr><td>Bring the effect into view</td><td>Click <strong>Frame</strong> under the effect name</td></tr><tr><td>Put the effect somewhere else</td><td>Place the 3D cursor, then choose <strong>Move To 3D Cursor</strong> in the effect menu</td></tr><tr><td>Go back to the preset's settings</td><td>Choose <strong>Restore Preset</strong> in the effect menu</td></tr><tr><td>Clear the file</td><td>Choose <strong>Delete All Effects</strong> in the effect menu. Baked files stay on disk</td></tr></tbody></table></div>
+<p>An effect with a bake is never swapped away by a click. To remove it, click <strong>Delete</strong>. Combust then asks whether to delete the baked files as well. If you keep them, the baked Volume object stays in the scene.</p>
+<p>Three switches under the preset search change what a click does: <strong>Swap</strong> the current effect, <strong>Autoplay</strong>, and <strong>Frame</strong> new effects.</p>
+<p>If you delete the domain in the viewport, the smoke disappears and the sidebar shows <strong>The domain was deleted</strong>. Click <strong>Delete</strong> to clear the rest of the effect.</p>
+<h2 id="the-node-workspace">The node workspace</h2>
+<p><strong>Nodes</strong> opens a workspace named <strong>Combust</strong>, with the viewport and preset gallery on the left and the node editor on the right. It appears among the workspace tabs at the top of Blender, next to Layout and Modeling. The node editor always shows the active effect.</p>
+<p>With no effect in the scene, the top button reads <strong>Open Node Workspace</strong>.</p>
+<h2 id="the-sidebar">The sidebar</h2>
+<p>The controls at the top are always there: the active effect, <strong>Nodes</strong>, <strong>Frame</strong>, <strong>Delete</strong>, <strong>Play</strong>, <strong>Reset</strong>, <strong>Step</strong> and <strong>Show</strong>.</p>
+<p><strong>Simulate / Baked</strong> chooses what the viewport shows: the live solver, or the finished bake.</p>
+<div class="tw"><table><thead><tr><th>Tab</th><th>Contents</th></tr></thead><tbody><tr><td>Presets</td><td>The animated gallery, with category buttons and search</td></tr><tr><td>Solver</td><td>Quick Controls, domain, Follow Domain, quality buttons (Draft to Ultra), device, frame range, buoyancy and motion, dissipation, boundaries</td></tr><tr><td>Sources</td><td>Emit From Object, every emitter with its amounts and color, colliders, particles</td></tr><tr><td>Forces</td><td>Every force field with its strength; add and remove forces here</td></tr><tr><td>Fire</td><td>Combustion, flame color, flame ramp, emission mask, Inner Glow</td></tr><tr><td>Look</td><td>Look Presets, smoke color and density, smoke ramp, lighting, Scene Lights, display quality, Volume Filters</td></tr><tr><td>Bake</td><td>Bake, progress, cache size, Volume object, material update</td></tr><tr><td>Export</td><td>Sprites, cache folder and what a bake writes</td></tr><tr><td>Info</td><td>Version, tips, system information</td></tr></tbody></table></div>
+<p>Click the small arrow on an emitter or a force to see all of its settings. The X removes it.</p>
+<h2 id="emit-from-an-object">Emit from an object</h2>
+<ol><li>Select one or more mesh, curve or text objects.</li><li>In the <strong>Sources</strong> tab choose an effect and whether to emit from the surface or the volume.</li><li>Click <strong>New Effect From Selected</strong>. The domain is sized to your objects, including their whole path if they are animated.</li></ol>
+<p>Or use <code>Object &gt; Quick Effects</code>.</p>
+<p><strong>Add To Current Domain</strong> adds the selected objects to the active effect instead of creating a new one. Moving and deforming objects are followed, and their motion pushes the smoke.</p>
+<p><strong>Volume</strong> needs a closed mesh. If you see nothing, use <strong>Surface</strong>.</p>
+<h2 id="building-shapes">Building shapes</h2>
+<p>Emitters and colliders can use a chain of shapes instead of a single one. Build it in the node editor: press Shift+A, open <strong>Shapes</strong>, and connect the last node to the <strong>Shapes</strong> input of the emitter or collider. The sidebar then shows every shape of the chain, so you can tune it there.</p>
+<div class="tw"><table><thead><tr><th>Node</th><th>What it does</th></tr></thead><tbody><tr><td>Primitive Shape</td><td>Sphere, box, cylinder, capsule, torus and cone, plus Rounded Box, Tube, Ellipsoid, Hemisphere and Spiral</td></tr><tr><td>Shape Blend</td><td>Joins two shapes: Union, Subtract, Intersect, Displace or Morph. <strong>Smoothness</strong> rounds the join</td></tr><tr><td>Shape Modifier</td><td>Rounding, Invert, Shell, or Gradient, which fades emission across the shape</td></tr><tr><td>Noise Shape</td><td>A 3D noise used as a shape. <strong>Speed</strong> animates it</td></tr><tr><td>Shape Transform</td><td>Moves, turns and scales a whole chain, and can follow an object</td></tr></tbody></table></div>
+<p>The sidebar names the inputs of a Shape Blend by their job: <strong>Keep</strong> and <strong>Cut</strong> for Subtract, <strong>Base</strong> and <strong>Displace</strong> for Displace, <strong>From</strong> and <strong>To</strong> for Morph.</p>
+<p>A missing input counts as empty space. Gradient works only as the last node before the emitter. Anywhere else it is ignored with a warning.</p>
+<p>To see these in use, try Burning Shell, Carved Blast, Clear Bubble, Eroded Cloud, Morphing Orb, Spiral Flame and Steam Pipe.</p>
+<h2 id="forces">Forces</h2>
+<p>Add forces in the <strong>Forces</strong> tab with <strong>Add Force</strong>. Three of them need a word of explanation.</p>
+<p><strong>Line Force</strong> pushes the flow away from a line. A negative <strong>Strength</strong> pulls it in, and <strong>Flow</strong> carries it along the line. Try Flame Rail.</p>
+<p><strong>Vector Field</strong> reads a <code>.fga</code> file and applies it inside a box of <strong>World Size</strong>. <strong>Steer</strong> moves the flow towards the field's speed and stays bounded. <strong>Push</strong> keeps accelerating it. Try Guided Smoke.</p>
+<ul><li>A field file can have at most 256 cells per side.</li><li>If a field looks scrambled, turn on <strong>Z Fastest</strong>. The <code>.fga</code> format has no public specification, and tools differ.</li><li>A missing or broken file skips the force with a warning, and the simulation goes on.</li><li>A field works only where the flow can follow it. It cannot lift smoke over a closed floor, and the solver cancels a field that squeezes everything to one point.</li></ul>
+<p><strong>Eddies</strong> creates short-lived swirls in a region. They drift by themselves and do not ride the flow. Each one costs a little GPU time, so raise <strong>Most At Once</strong> with care. Try Churning Plume.</p>
+<h2 id="baking-and-baked-playback">Baking and baked playback</h2>
+<ol><li>Open the <strong>Bake</strong> tab and press <strong>Bake</strong>. The progress is shown in the panel, and Esc cancels. Frames already written are kept.</li><li>When the bake finishes, the viewport switches to <strong>Baked</strong> by itself.</li><li>Press Play or drag the timeline. Nothing is simulated, the solver memory is released, and you can jump to any frame in either direction.</li></ol>
+<p>The bake is stored next to your <code>.blend</code>, in the Cache Folder of the Export tab. If the scene has not been saved yet, the bake goes to a temporary folder, and the first save moves it next to the file. A later <strong>Save As</strong> into another folder does not move it: the bake stays where it is, so bake again or copy the cache folder along.</p>
+<p>Playback uses half resolution by default, which keeps it fast. Turn on <strong>Full Resolution Playback</strong> before baking to see every voxel. It needs about eight times more disk space and memory. The VDB files are always full resolution.</p>
+<p>When you change a simulation setting after baking, the panel tells you. Switch to <strong>Simulate</strong> to see the change, then bake again. Changes in the Look tab apply to baked playback at once.</p>
+<p>To save disk space, raise <strong>Frame Step</strong> in the Export tab under <strong>Cache &amp; Export</strong>. Combust then writes a VDB file every few frames, and the Volume holds each file until the next one. Baked playback keeps every frame. For a sprite export from such a bake, Combust uses the half-size playback files and warns you, and there is no motion pass.</p>
+<p>If a folder holds VDB files from an older version, click <strong>Build Playback Files</strong> in the Bake tab.</p>
+<h2 id="look-presets">Look presets</h2>
+<p>The <strong>Look Presets</strong> panel comes first in the <strong>Look</strong> tab. Each button lights and draws the active effect in a ready style:</p>
+<div class="tw"><table><thead><tr><th>Look</th><th>What you get</th></tr></thead><tbody><tr><td>Night</td><td>Dark smoke lit mostly by its own fire. Quick Effects fires start on it</td></tr><tr><td>Inferno</td><td>Fireballs burning yellow-white on their tops and dark red in their folds, in grey-brown smoke</td></tr><tr><td>Combust</td><td>Crisp, deeply self-shadowed billows over a golden flame</td></tr><tr><td>Soft</td><td>Soft light through the smoke and a touch of blur: the smooth look of earlier versions</td></tr><tr><td>Daylight</td><td>A strong sun from the side: bright, shaded smoke over the flame</td></tr><tr><td>Cinematic</td><td>Flames on a ramp from a hot core to an orange body, heat glowing through the smoke</td></tr><tr><td>Toon</td><td>Flat color bands with a red rim and hard-shadowed smoke</td></tr><tr><td>Blast</td><td>Fireballs in heavy, crisp smoke: pale grey-brown where it has cooled, dark brown where it is hot. Like Inferno, it colors the smoke by its heat</td></tr></tbody></table></div>
+<p>A look changes how the effect is lit and drawn: the Lighting and Display settings, flame color and saturation, Density Contrast, Fire Light, Inner Glow, Heat Glow and the Sharpen of Volume Filters. It leaves what makes the effect alone: smoke color and density, flame strength, Kelvin and flame tint. So you can try every look on any effect, an explosion or smoke too, and come back. A setting a look does not name goes back to its default, so the result never depends on the look before.</p>
+<p>The button of the look you applied last stays pressed. It stays pressed after you change a setting by hand. Ctrl+Z undoes a look.</p>
+<p>Every preset starts on the look that suits it best, and its gallery preview shows that look. Most fires, jets and colored flames start on <strong>Combust</strong>, most smoke, clouds, liquids and dust on <strong>Daylight</strong>, and most explosions on <strong>Inferno</strong>. Where Inferno burned an explosion out to white, it starts on <strong>Cinematic</strong> or <strong>Combust</strong>. A few keep their own shading, because every look made them worse: Frost Fire, Dark Energy, Stage Beams, Lit Thunderhead, Fairy Dust, Firework Shell and the lava and molten metal presets. <code>Object &gt; Quick Effects &gt; Combust Fire</code>, Sooty Fire and Magic Fire start on <strong>Night</strong>.</p>
+<p>Notes:</p>
+<ul><li>A look that sharpens or blurs adds a Volume Filters node when the effect has none. A look without Sharpen sets it to 0 and leaves the node and its other filters as they are. A filter change means a new bake.</li><li><strong>Inferno</strong> and <strong>Cinematic</strong> stretch their flame ramp to the effect's heat. <strong>Toon</strong> keeps its own range, so its bands stay in place.</li><li><strong>Inferno</strong> also colors the smoke by its heat and runs the flames at 0.3 of their strength. Any other look gives the smoke coloring and the flame strength back what they were.</li><li>Night and Combust draw with 737 Ray Steps. If the viewport is slow, lower <strong>Ray Steps</strong> under <strong>Display</strong>, or use <strong>Soft</strong>.</li></ul>
+<h2 id="color-ramps-and-masks">Color ramps and masks</h2>
+<p>These change the picture and not the simulation, so they show at once, on a bake too. Sprite exports use them as well.</p>
+<div class="tw"><table><thead><tr><th>Setting</th><th>Where</th><th>What it does</th></tr></thead><tbody><tr><td>Flame Color: Ramp</td><td>Fire tab, Flame Look</td><td>Colors flames by temperature, from <strong>Ramp Start</strong> to <strong>Ramp End</strong>. The ramp's alpha fades them</td></tr><tr><td>Emission Mask</td><td>Fire tab, Flame Look</td><td>Limits where flames glow, by density, temperature or flame</td></tr><tr><td>Smoke Coloring: Ramp</td><td>Look tab, Smoke</td><td>Colors smoke by temperature or density</td></tr><tr><td>Transmitted Light</td><td>Look tab, Smoke</td><td>Light passing through thick smoke drifts towards this color. White changes nothing</td></tr><tr><td>Pixelate</td><td>Look tab, Display</td><td>Draws the viewport in blocks. 1 turns it off. Sprites have their own Pixelate under <strong>Finish</strong></td></tr></tbody></table></div>
+<p>Try Frost Fire and Toxic Smog.</p>
+<p>A render uses the Volume's material, which does not follow these settings by itself. After a change, click <strong>Material</strong> in the Bake tab. If that material is shared with other objects or comes from a library, Combust leaves it alone and gives the Volume a new one.</p>
+<h2 id="inner-glow">Inner Glow</h2>
+<p>In the <strong>Fire</strong> tab, the <strong>Inner Glow</strong> panel sits under <strong>Flame Look</strong>. Raise <strong>Inner Glow</strong>. Heat now lights the smoke from inside. Dark soot stays dark where it is cold and glows where it is hot, which is how a real fireball looks through its own smoke.</p>
+<ul><li>Set <strong>Flame Color</strong> to <strong>Ramp</strong>. Until you do, the panel says so and shows <strong>Flame Color</strong> under the hint. The ramp colors the glow by temperature, and <strong>Ramp Start</strong> and <strong>Ramp End</strong> in Flame Look set which temperatures it covers. A narrow range gives hard contrast.</li><li><strong>Glow Detail</strong> at 0 is a soft glow around the heat. At 1 every point shows its own heat, so cold pockets read as dark cracks.</li><li><strong>Fire Light Radius</strong> sets how far the soft part reaches.</li><li>Inner Glow shows in the viewport and in sprites. <strong>Bake</strong> stores one more grid, <code>scatter</code>, and the material reads it, so Cycles and EEVEE show the same glow. Bake again after you turn it on.</li></ul>
+<p>Try the <strong>Cinematic Blast</strong> preset. Ten more explosions come with Inner Glow: <strong>Fireball</strong>, <strong>Explosion</strong>, <strong>TNT</strong>, <strong>Missile Strike</strong>, <strong>Tank Explosion</strong>, <strong>Hollywood Explosion</strong>, <strong>Gasoline Explosion</strong>, <strong>Jet Fuel Explosion</strong>, <strong>Car Bomb</strong> and <strong>Fuel Tank Blast</strong>. As the fireball cools it stays orange with dark cracks, and the smoke after it is dark grey.</p>
+<h2 id="smoother-detail-at-high-resolution">Smoother detail at high resolution</h2>
+<p>MacCormack advection keeps fine detail. In dense smoke at high resolution it can leave steps one voxel wide. In the <strong>Solver</strong> tab, open <strong>Time &amp; Accuracy</strong>. With <strong>Advection</strong> on MacCormack, two more settings show under it:</p>
+<ul><li><strong>Limiter: Revert</strong> drops the correction where it overshoots. This is smoother than <strong>Clamp</strong>.</li><li><strong>Sharpness</strong> below 1 keeps less of the correction. 0 is the same as Semi-Lagrangian.</li></ul>
+<p>Presets keep Clamp and Sharpness 1, so they simulate as before. Cinematic Blast uses Revert and 0.85.</p>
+<h2 id="gaussian-splats-experimental">Gaussian Splats (experimental)</h2>
+<p>In the <strong>Export</strong> tab open <strong>Gaussian Splats</strong>. Bake first, then click <strong>Export Splats</strong>. The files go to a <code>splats</code> folder inside the bake folder: one file a frame, and <code>splats.json</code> with the frame count and frame rate.</p>
+<div class="tw"><table><thead><tr><th>Setting</th><th>What it does</th></tr></thead><tbody><tr><td>Format</td><td><strong>SPZ</strong> is small. <strong>PLY</strong> is read nearly everywhere and is about 15 times larger</td></tr><tr><td>Detail</td><td><strong>Full</strong> makes one splat for every visible voxel. <strong>Balanced</strong> merges smooth areas. <strong>Small Files</strong> merges more</td></tr><tr><td>Axes</td><td><strong>Splat Viewers</strong> writes the axes each format defines. <strong>Blender</strong> keeps Z up</td></tr><tr><td>Start Frame, Frames</td><td>The part of the bake to export. 0 takes all of it</td></tr><tr><td>Loop Blend</td><td>Fades the end into the start, so the sequence loops</td></tr></tbody></table></div>
+<ul><li>Nothing is trained. Every visible voxel becomes a splat with the color the viewport shows.</li><li>The light is baked into the colors. Particles are not included.</li><li>A splat viewer blends colors and does not add light, so thin flames look more solid than in the viewport.</li><li>We checked the files against the published formats. We did not run a splat viewer on them. Check one frame in your viewer before a long export.</li></ul>
+<h2 id="particles">Particles</h2>
+<p>In the <strong>Sources</strong> tab open <strong>Particles</strong> and click <strong>Add Particles</strong>. Pick Sparks, Embers, Ash or Debris. The next simulated frame starts spawning, with no selection or mode needed. An effect holds up to four Particles nodes. New particles take their size and speed from the size of the effect, and you can change them.</p>
+<p>Each node has <strong>Rate</strong> and <strong>Spawn From</strong> on top. Open it for the rest:</p>
+<div class="tw"><table><thead><tr><th>Group</th><th>What it does</th></tr></thead><tbody><tr><td>Spawn</td><td>How many, for how long, and bursts</td></tr><tr><td>Velocity</td><td>Starting speed, direction and spread</td></tr><tr><td>Motion</td><td>Gravity, drag, how closely they follow the flow, and flutter</td></tr><tr><td>Collision</td><td>The ground, colliders, bounce and friction</td></tr><tr><td>Look</td><td>Size, color ramp, brightness, glow and style</td></tr><tr><td>Trail</td><td>Smoke, fire or heat left along the path</td></tr></tbody></table></div>
+<p><strong>Look</strong> settings show at once, also on a bake. Any other change needs a new bake. Trail is off by default. With Trail off, particles do not change the simulation at all. With Trail on, they do, and they cost solver time.</p>
+<p><strong>Bake</strong> writes one <code>.ply</code> file per Particles node per frame beside the cache, and adds an object named <code>&lt;effect&gt; Particles &lt;n&gt;</code>, hidden in the viewport. <strong>Render</strong> in Cycles or EEVEE reads those files by itself. <strong>Material</strong> in the Bake tab carries later Look changes to the render.</p>
+<ul><li>Particles fly on past the domain until their lifetime ends.</li><li>In a domain you keyed by hand, and with Follow Domain, particles stay in the world, so they fall behind a moving domain. A keyed domain does not carry them along.</li><li>Bounces are exact on the ground and on closed domain walls. On colliders they follow the voxels, so a thin object can let a fast particle through.</li><li>The CPU and GPU solvers give different particles, because they differ very slightly in where smoke and fire sit. Live and bake match on the same solver.</li><li>Glow shows in the viewport and in sprites, not in a render.</li><li>Motion blur on particles shows in Cycles. It did not show in EEVEE in our test.</li><li>Smoke blurs too in Cycles when the bake has <strong>Velocity</strong> on and the scene has Motion Blur on.</li><li>A render shows bright particles less bright than the viewport, so that their colors stay.</li></ul>
+<p>Try Ember Fire, Grinder Sparks, Debris Blast, Firework Shell, Ash Fall, Meteor, Ember Tornado and Fairy Dust.</p>
+<h2 id="colored-smoke">Colored smoke</h2>
+<p>Open an emitter in the <strong>Sources</strong> tab, tick <strong>Color This Smoke</strong> and pick a color. Do the same on a second emitter with another color. Where the two meet, the colors mix. Smoke with no color of its own, such as smoke from combustion, keeps <strong>Smoke Color</strong> from the Look tab.</p>
+<p>Turning <strong>Color This Smoke</strong> on or off restarts the simulation. A bake keeps its colors until you bake again, and it brings them to the Volume's material by itself.</p>
+<p>A render shows colors darker than the viewport. Cycles starts with 0 volume bounces, which makes colored smoke look dull, and the Bake tab reminds you of this. Raise <strong>Volume Bounces</strong> under <strong>Render &gt; Light Paths</strong>: 12 bounces look clearly brighter and deeper, and they shift orange and yellow a little toward red.</p>
+<p>Colored smoke needs about 30% more GPU memory and took about 9% longer per step in our test. Playback files grow to about 2.5 times their size.</p>
+<p>Try Mixing Smoke and Paint Swirl.</p>
+<h2 id="volume-filters">Volume filters</h2>
+<p>Filters shape the finished smoke on a copy, so the simulation does not change. They show at once on a live effect, and a bake stores the result. After a filter change, bake again.</p>
+<p>In the <strong>Look</strong> tab open <strong>Volume Filters</strong> and click <strong>Add Volume Filters</strong>.</p>
+<div class="tw"><table><thead><tr><th>Setting</th><th>What it does</th></tr></thead><tbody><tr><td>Sharpen</td><td>Crisper detail. Negative values blur</td></tr><tr><td>Dilate</td><td>Grows the smoke by up to 4 voxels. Negative values erode it</td></tr><tr><td>Motion Blur</td><td>Smears the smoke along its velocity, in frames of shutter. The slider stops at 2, but you can type more</td></tr><tr><td>Post Modulation</td><td>Changes one field by the value of another, for example thins smoke where it is hot</td></tr><tr><td>Slice</td><td>Keeps only a band of the smoke, along an axis of the domain or an object's local Z</td></tr></tbody></table></div>
+<p><strong>Dilate What</strong> and <strong>Sharpen What</strong> choose which fields they act on. If a filter does not fit in memory, the panel says so.</p>
+<p>Try Crisp Cumulus, Billow Fog, Streak Jet, Burn Off and Cutaway Fire.</p>
+<h2 id="scene-lights">Scene lights</h2>
+<p>In the <strong>Look</strong> tab, under <strong>Lighting</strong>, tick <strong>Scene Lights</strong>. The four strongest visible Point, Spot, Sun or Area lights now light the smoke in the viewport and in sprites, and the panel lists them. <strong>Scene Light Gain</strong> sets their overall strength. Past four lights the weakest are left out, and the panel names them. With no usable light, the built-in key light stays on and the panel says so.</p>
+<p>While scene lights are in use, Light Color and Light Intensity are greyed out. Light Direction stays on, because the sky light still follows it.</p>
+<p><strong>Own Lights Only</strong> limits this to the lights the effect brought in. Presets with lights turn it on, so Blender's default Light does not spoil them. To add a light of your own to such a preset, untick it.</p>
+<p>A Cycles or EEVEE render of a bake uses your scene's lights anyway, so neither switch changes a render. If the default Light washes out a render, hide it.</p>
+<p>Try Stage Beams, Studio Smoke and Lit Thunderhead.</p>
+<h2 id="rendering">Rendering</h2>
+<p>Baking also creates a Volume object with a ready material. Render it with Cycles or EEVEE like any other object. While the viewport shows <strong>Baked</strong>, this Volume is hidden in the viewport but still renders.</p>
+<p>The viewport preview and the final render use different renderers. Flames render as they look in the viewport. Smoke takes its light from your scene, so a render with no light, or with a weak one, shows it dark.</p>
+<p>To light a render the way the viewport is lit, open the <strong>Look</strong> tab, then <strong>Lighting</strong>, and click <strong>Add Render Sun</strong>. It adds a Sun along the key light, as strong for a render as the key light is in the viewport. Click it again after you change the key light. With <strong>Use Scene Sun</strong> on, the viewport keeps following that Sun's direction.</p>
+<p>For motion blur on the smoke, keep <strong>Velocity</strong> ticked in the bake's fields (it is on by default) and turn on <strong>Motion Blur</strong> in the render settings. Cycles then blurs the smoke by as far as it moves while the shutter is open, and <strong>Time Scale</strong> is taken into account. Files saved with 1.10 or 1.11 blurred the smoke far too much, so it looked pale and blocky; they are set right when you open them in this version.</p>
+<ul><li>Colored smoke renders somewhat darker in Cycles than in the viewport: the viewport fakes the light that bounces inside smoke, and a colored smoke loses more of it.</li><li>Fire Light, the glow flames throw on nearby smoke, shows only in the viewport and in sprites.</li></ul>
+<h2 id="sprite-export">Sprite export</h2>
+<p>Sprites turn an effect into images for a game engine or a compositor. They live in the <strong>Export</strong> tab.</p>
+<ol><li>Open <strong>Export</strong> and click <strong>Add Sprite Output</strong>. You only do this once per effect.</li><li>In <strong>Layout</strong> set the sheet size and the columns and rows, or choose <strong>Sequence</strong> for one image per frame. The cell size is shown at once.</li><li>In <strong>Frames</strong> set the first frame, the count and the step. The panel shows which frames are used.</li><li>In <strong>Passes</strong> tick what you need. <strong>Beauty</strong> is on by default.</li><li>In <strong>View</strong> keep <strong>Auto Fit</strong>, or choose <strong>Camera</strong>. Auto Fit scans all frames first, so nothing gets cut off.</li><li>In <strong>Files</strong> choose the folder, the format and the engine.</li><li>Press <strong>Render Sprites</strong>. Esc or <strong>Cancel</strong> stops it.</li></ol>
+<p>The <strong>Simulate / Baked</strong> switch decides the source. <strong>Simulate</strong> runs the effect again. <strong>Baked</strong> reads the baked frames at full resolution, and if the VDB files are gone it falls back to the half-size playback files with a warning and no motion pass. Exports need a GPU.</p>
+<p>When it finishes, the panel shows a thumbnail with three buttons. <strong>Sheet</strong> opens the sheet in the Image Editor, <strong>Folder</strong> opens the folder, and <strong>Plane</strong> adds a plane with a flipbook material that plays on the timeline.</p>
+<div class="tw"><table><thead><tr><th>Pass</th><th>Use it for</th></tr></thead><tbody><tr><td>Beauty</td><td>The finished look</td></tr><tr><td>Smoke, Emissive</td><td>Smoke and fire on their own</td></tr><tr><td>Scatter, Direct, Ambient, Albedo</td><td>Building your own lighting</td></tr><tr><td>Alpha, Depth</td><td>Compositing</td></tr><tr><td>Motion</td><td>Smoothing a flipbook between frames</td></tr><tr><td>Six-Way</td><td>Lighting the smoke inside the engine. It writes two sheets</td></tr><tr><td>Normal From Six-Way, Normal Gradient</td><td>Normal maps for lit sprites</td></tr><tr><td>Smoke, Flame and Temperature masks</td><td>Driving color and strength in a shader</td></tr></tbody></table></div>
+<p><strong>Formats.</strong> PNG and TGA use the viewport's tone curve by default. EXR stores linear values. EXR Layers puts all passes in one file, and its thumbnail looks rougher because the data is linear. <strong>Finish</strong> adds bloom, vignette, pixelate and posterize. <strong>Remap</strong> recolors the finished image with a ramp or a palette, and <strong>Dither</strong> blends between palette colors. Try Pixel Blast.</p>
+<p><strong>Alpha.</strong> Premultiplied is the default. Choose <strong>Straight</strong> for engines or shaders that divide by alpha. Fire is bright where alpha is low, so straight alpha is raised enough to keep the flame color intact.</p>
+<p><strong>Six-way maps</strong> are linear data: turn sRGB off when you import them. <strong>Unity</strong> follows the VFX Graph layout. <strong>Unreal</strong> uses a community layout, because Epic documents none.</p>
+<p><strong>Motion vectors</strong> are stored with 0.5 as no motion. The panel shows the peak against <strong>Motion Range</strong>. A low peak is fine.</p>
+<p><strong>Seamless Loop</strong> crossfades the end of the run into its start. Start the loop after the effect has filled the cell, or the first cells show a faint ghost of the empty start. For a fire that means about frame 40 or later.</p>
+<p>Files with the same name are overwritten. Ctrl+Z after an export does not delete its files.</p>
+<h2 id="following-a-moving-object">Following a moving object</h2>
+<p>A burning object that falls or flies a long way would need a huge domain. <strong>Follow Domain</strong> keeps the domain small and moves it with the object instead. Try the <strong>Falling Wreck</strong> preset to see it.</p>
+<ol><li>Open the <strong>Solver</strong> tab, then <strong>Follow Domain</strong>, and pick the object in <strong>Follow Object</strong>. It can be animated, parented or constrained.</li><li>Click <strong>Fit Domain To Path</strong>. Combust scans the path, turns the box along it, sizes it, places the object near the leading end and reports the memory saved.</li><li>Play or bake as usual.</li></ol>
+<p>The window moves with the object, while the fluid stays where it is in the world, so the trail falls behind and fades out. Falling Wreck uses a box of 10 x 10 x 36 m and 0.28 GB for a fall that would take 1.53 GB in a fixed box.</p>
+<ul><li>Start from the solver's first frame. Starting anywhere else stops with <strong>Follow Domain starts at frame N</strong>. Press Reset on that frame.</li><li>The domain object stays parked at the start. Only the simulation window moves.</li><li>The window moves but does not turn. It keeps the rotation it had at the start.</li><li>Walls stay open while following, and smoke that leaves the window is gone. If the object turns back, it flies through clean air.</li><li>Emitters and colliders outside the window do nothing.</li><li>Emitters always sweep along their path while following, so a fast object leaves no gaps.</li></ul>
+<p>Clear <strong>Follow Object</strong> and press Reset to get the fixed domain back.</p>
+<h2 id="quality-and-speed">Quality and speed</h2>
+<ul><li>Use the <strong>Draft</strong> and <strong>Mid</strong> buttons while you experiment, then <strong>High</strong> or <strong>Ultra</strong> for the bake.</li><li><strong>New Effect Quality</strong>, in <code>Preferences &gt; Add-ons &gt; Combust GPU</code>, sets the quality a new effect starts at. On a strong GPU, set it to <strong>Ultra</strong>: new effects then start at 1.5 times the preset's resolution, which gives finer detail. Raise <strong>GPU Memory Budget</strong> in the same place, or large effects fall back to the CPU.</li><li><strong>Density Contrast</strong>, in the Smoke tab of Viewport Shading, gives dense smoke a crisp surface and thins its faint edges. The fire and explosion presets use 2. Raise <strong>Smoke Density</strong> with it, because the faint parts get thinner.</li><li>A bigger domain with the same resolution means less detail. Keep the domain close to the size of the effect. For something that travels, use Follow Domain.</li><li>Sparse tiles compute only where something is happening, so empty domain space is cheap.</li><li><strong>Volume Filter</strong>, in <code>Preferences &gt; Add-ons &gt; Combust GPU</code>: <strong>Smooth</strong> is the default. <strong>Cubic</strong> is a little sharper and costs more in close-ups. <strong>Fast</strong> is the old filter, which can show fine lines on dense fire.</li></ul>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<div class="tw"><table><thead><tr><th>Problem</th><th>What to do</th></tr></thead><tbody><tr><td>Nothing appears after Play</td><td>Check that the frame range in the Solver tab includes the current frame, and that the preview eye is on</td></tr><tr><td>The panel says it is using the CPU</td><td>Open <code>Preferences &gt; Add-ons &gt; Combust GPU</code> and raise the GPU memory budget, or lower the resolution</td></tr><tr><td>The sidebar says the domain was deleted</td><td>Click <strong>Delete</strong> to clear the effect, or press Ctrl+Z to get the domain back</td></tr><tr><td>The panel says there is not enough free memory</td><td>Close other programs that use a lot of memory, or lower the resolution with the Quality buttons</td></tr><tr><td>Smoke is cut off at the domain edge</td><td>Make the domain bigger, or raise <strong>Edge Fade</strong> in Boundaries</td></tr><tr><td>Playback stutters on the first loop</td><td>Frames are loading from disk. The second loop plays from memory</td></tr><tr><td>The emitter shows nothing</td><td>Check that the object is inside the domain. For <strong>Volume</strong>, the mesh must be closed</td></tr><tr><td>A render shows nothing</td><td>Press <strong>Volume</strong> in the Bake tab to reload the cache, and check the frame range</td></tr><tr><td>The simulation is slow</td><td>Close other GPU work, use a lower quality, or reduce the domain size</td></tr><tr><td>The panel says Follow Domain starts at a frame</td><td>Go to that frame and press Reset</td></tr><tr><td>A thin box shows around the effect</td><td>That is the domain frame. It shows in Solid and Wireframe and goes away with Overlays off. Rendered and Material Preview hide it, unless the domain is selected</td></tr><tr><td>A sprite export stops with a memory message</td><td>Lower the sheet size or use fewer passes. Each pass holds a whole sheet in memory</td></tr><tr><td>A render ignores a new ramp or mask</td><td>Click <strong>Material</strong> in the Bake tab</td></tr><tr><td>A render shows no particles</td><td>Bake first. Particles render from a bake, not from a live simulation</td></tr><tr><td>Particles fall behind a moving domain</td><td>They stay in the world by design. See Particles</td></tr><tr><td>A light you added does nothing</td><td>Untick <strong>Own Lights Only</strong> in the Look tab, under Lighting</td></tr><tr><td>A render shows dull smoke color</td><td>Raise <strong>Volume Bounces</strong> under <strong>Render &gt; Light Paths</strong></td></tr><tr><td>A render shows no smoke color</td><td>Click <strong>Material</strong> in the Bake tab. If the panel says the drive has no hard links, restart Blender to see the new bake</td></tr><tr><td>The cache folder holds <code>combust_read_</code> folders</td><td>They hold the frames of a bake as hard links, so they take no extra disk space. Do not delete them by hand: <strong>Delete</strong> in the Bake tab removes them with the cache</td></tr><tr><td>A vector field does nothing</td><td>Check the warning in the Forces tab, the file path, and that <strong>World Size</strong> reaches the smoke</td></tr><tr><td>A sprite export says it has no GPU</td><td>Exports run on the GPU. Use Blender with its window open; before 5.2 it has no GPU from the command line</td></tr></tbody></table></div>
+<h2 id="known-limits">Known limits</h2>
+<ul><li>In the viewport and in sprites, particles do not light the smoke or shade it. In a render they are real objects, so sparks light what is near them.</li><li>Colored smoke does not tint its own shadow or absorb light by color. Transmitted Light does that.</li><li>Dilate and Motion Blur grow or smear the smoke but not its color, so the new rim takes Smoke Color. Set Smoke Color near the emitter's color.</li><li>Motion Blur shows in the live preview only on the GPU. On the CPU solver it shows in bakes.</li><li>Scene Lights match a render in direction and falloff, not in brightness. An Area light works as a point that shines one way.</li><li>A strong Spot through thin smoke can show small steps at the edge of the smoke. They are in the smoke itself, so a render shows them too.</li><li>A zip, a sync or a backup copies each <code>combust_read_</code> folder in full, because hard links count as files there. This doubles the size of the VDB files in the copy.</li><li>The panel's note that settings changed after a bake is not saved with the file, so it does not come back when you reopen the file.</li><li>If a bake with Color unticked in the output fields goes to sprites, the color comes from the playback files, at their resolution and without Motion Vectors. The panel warns about this.</li><li>No true liquid simulation. The Liquids presets imitate a liquid with a heavy fluid, so there is no free surface, no droplets and no reflections. Ink in water behaves this way in real life, the others borrow its motion.</li><li>The solver has no real pressure waves. Shockwave presets use an expanding ring.</li><li>In the viewport preview, objects in front of the effect hide it, but objects inside the smoke do not. With Overlays off in Rendered or Material Preview shading, the fire draws over everything in the view, because Blender gives the preview no scene depth there. The final render handles both correctly.</li><li>Renaming an effect after baking disconnects it from its cache, so bake again.</li><li>Follow Domain moves the window but does not turn it. Smoke that leaves the window is gone.</li><li>Eddies drift by themselves and do not ride the flow.</li><li>Sprites have not been imported into Unity or Unreal yet, so treat the engine layouts as untested.</li><li>Tested on Blender 5.2 with an NVIDIA GPU, OpenGL and Vulkan, on Windows. Other versions, GPUs and systems are untested. Combust switches to the CPU if the GPU fails.</li></ul>
+<h2 id="all-presets">All 169 presets</h2>
+<p>The gallery in the Presets tab sorts them into 7 categories. Move the mouse over a tile to watch it, click it to make it.</p>
+<h3 id="presets-fire">Fire <span class="n">34</span></h3>
+<p class="plist">Campfire · Torch · Bonfire · Windy Fire · Candle · Match · Brazier · Fire Plume · Fuel Fire · Vehicle Fire · Aircraft Fire · House Fire · Indoor Fire · Wildfire · Debris Fire · Fire Ring · Fire Burst · Fire Shockwave · Gas Burner · Fireplace · Lighter · Barrel Fire · Wall Of Fire · Road Flare · Molotov Cocktail · Burning Tree · Falling Wreck · Burning Shell · Fading Fire Wall · Flame Rail · Burn Off · Cutaway Fire · Ember Fire · Grinder Sparks</p>
+<h3 id="presets-explosions">Explosions <span class="n">38</span></h3>
+<p class="plist">Fireball · Explosion · Mushroom Cloud · Grenade · C4 · Semtex · TNT · Gunpowder · Nitroglycerine · Anti-Personnel Mine · Anti-Tank Mine · Artillery Strike · Missile Strike · Tank Explosion · Munitions Cook-Off · Hollywood Explosion · Mid-Air Explosion · Gasoline Explosion · Grease Fireball · Jet Fuel Explosion · House Explosion · Plane Explosion · Industrial Explosion · Nuclear Blast (Earth) · Nuclear Blast (Water) · Building Implosion · Dynamite · Car Bomb · Napalm Strike · Fuel Tank Blast · Oil Barrel · Grain Dust Explosion · Pyroclastic Flow · Carved Blast · Pixel Blast · Debris Blast · Firework Shell · Cinematic Blast</p>
+<h3 id="presets-smoke-dust">Smoke &amp; Dust <span class="n">28</span></h3>
+<p class="plist">Smoke Column · Black Smoke · Steam · Smoke Grenade · Dust Impact · Industrial Chimney · Smoke Plume · Cigarette Smoke · Ground Fog · Dust Shockwave · Incense · Steam Vent · Exhaust Fumes · Volcano Ash Plume · Sandstorm · Colored Smoke · Fog Machine · Dry Ice Fog · Snow Avalanche · Clear Bubble · Steam Pipe · Guided Smoke · Churning Plume · Toxic Smog · Mixing Smoke · Stage Beams · Studio Smoke · Ash Fall</p>
+<h3 id="presets-clouds">Clouds <span class="n">12</span></h3>
+<p class="plist">Cumulus Cloud · Cumulonimbus · Cirrus Cloud · Aircraft Contrail · Stratus Layer · Fog Bank · Storm Front · Sea Of Clouds · Eroded Cloud · Crisp Cumulus · Billow Fog · Lit Thunderhead</p>
+<h3 id="presets-jets-vortices">Jets &amp; Vortices <span class="n">12</span></h3>
+<p class="plist">Flamethrower · Rocket Engine · Tornado · Dust Devil · Jet Engine · Afterburner · Fire Tornado · Waterspout · Steam Jet · Streak Jet · Meteor · Ember Tornado</p>
+<h3 id="presets-magic">Magic <span class="n">18</span></h3>
+<p class="plist">Blue Fire · Green Fire · Purple Fire · Magic Portal · Energy Blast · Poison Cloud · Cyan Fire · Pink Fire · Golden Fire · Soul Flame · Dark Energy · Frost Breath · Plasma Burst · Toxic Blast · Morphing Orb · Spiral Flame · Frost Fire · Fairy Dust</p>
+<h3 id="presets-liquids">Liquids <span class="n">27</span></h3>
+<p class="plist">Ink Drop · Blue Ink · Blood In Water · Milk In Water · Green Dye · Ink Stream · Water Pour · Tap Water · Waterfall · Fountain · Geyser · Water Jet · Water Splash · Dam Break · Wave Surge · Honey Pour · Oil Pour · Paint Pour · Milk Pour · Chocolate Pour · Slime · Mud Flow · Lava Flow · Lava Pour · Lava Fountain · Molten Metal · Paint Swirl</p>
+<h2 id="changelog">Changelog</h2>
+<p class="cl-note">Newest version first.</p>
+<h3 id="vwhat-you-get-in-combust-gpu-version">What you get in Combust GPU <span data-release="version"></span></h3>
+<p>The first version on Superhive.</p>
+<ul><li><strong>169 animated presets</strong> in seven categories: Fire (34), Explosions (38), Smoke &amp; Dust (28), Clouds (12), Jets &amp; Vortices (12), Magic (18) and Liquids (27). Hover a tile to watch it, click to create it at the 3D cursor.</li><li><strong>Live GPU simulation</strong> in the 3D Viewport, with sparse tiles so empty space stays cheap, and a CPU solver on all cores when no GPU can be used.</li><li><strong>Eight Look Presets</strong>: Night, Inferno, Combust, Soft, Daylight, Cinematic, Toon and Blast. Every preset starts on the look picked for it.</li><li><strong>Your own objects</strong>: emit from any mesh, curve or text object, moving or deforming, from the Sources tab or Object › Quick Effects; colliders from any object.</li><li><strong>Baking</strong> to OpenVDB with baked playback (scrub in both directions without simulating), and a Volume object with a ready material for Cycles and EEVEE.</li><li><strong>Sprite export</strong>: flipbook sheets or image sequences in PNG, TGA, EXR or layered EXR, with 16 passes, seamless loops and Auto Fit.</li><li><strong>Particles</strong> (sparks, embers, ash and debris), <strong>colored smoke</strong> per emitter, <strong>Inner Glow</strong>, <strong>Volume Filters</strong>, <strong>Scene Lights</strong>, <strong>Follow Domain</strong> for objects that travel far, shape chains, vector fields and eddies.</li><li><strong>A built-in tutorial</strong>: eleven steps, about ten minutes, from a preset to a render.</li><li><strong>34 nodes</strong> for your own setups. You never have to open them: every setting is in the sidebar.</li></ul>
+<p>Tested on Blender 5.2 only, on Windows with an NVIDIA GPU, using OpenGL and Vulkan. Written for Blender 4.5 and newer; other versions, GPUs and systems are untested.</p>
+<h3 id="vversion-history">Version history</h3>
+<p><span data-release="version"></span> is the first version on Superhive. The versions before it were development builds and were not sold.</p>
+<h4 id="v1-15-2">1.15.2</h4>
+<ul><li><strong>Blast</strong>, an eighth button in <strong>Look Presets</strong>: fireballs in heavy, crisp smoke, pale grey-brown where it has cooled and dark brown where it is hot. Soft shadows, strong Density Contrast and a strong Sharpen on the smoke. No preset starts on it; apply it to any effect in one click, and Ctrl+Z takes it back.</li><li>Published by Blender Procedural, with the extension id combust_gpu.</li></ul>
+<h4 id="v1-15-1">1.15.1</h4>
+<ul><li>Consistent names everywhere: the Combust Solver and Combust Output nodes, the Combust workspace, bakes as combust_#####.vdb in //combust_cache/, sprites in //combust_sprites/.</li></ul>
+<h4 id="v1-15-0">1.15.0</h4>
+<ul><li>Every preset starts on the look picked for it, and all 169 gallery previews were drawn again with it.</li></ul>
+<h4 id="v1-14-0">1.14.0</h4>
+<ul><li><strong>Look Presets</strong> panel with seven looks: Night, Inferno, Combust, Soft, Daylight, Cinematic and Toon.</li><li><strong>Tutorial</strong> at the top of the Combust tab and in the Info tab.</li><li>No more bands across a dome of smoke seen up close in the viewport.</li></ul>
+<h4 id="v1-13-0">1.13.0</h4>
+<ul><li>New fire and explosion looks: brightness climbs steeply with heat, so a fireball shows its folds instead of one flat orange.</li><li>Flames no longer turn pink over a bright background.</li><li><strong>Density Contrast</strong> and the <strong>New Effect Quality</strong> preference.</li></ul>
+<h4 id="v1-12-0">1.12.0</h4>
+<ul><li>Motion blur in Cycles no longer blurs the smoke far too much.</li><li>A bake made before the first save moves next to the .blend file when you save it.</li><li>No crash on exit when a script leaves a solver running.</li></ul>
+<h4 id="v1-11-0">1.11.0</h4>
+<ul><li><strong>Volume Filter</strong> preference (Smooth, Cubic, Fast): no more fine lines and blocks on dense fire in viewport close-ups.</li><li><strong>Add Render Sun</strong>: adds a Sun along the viewport's key light, as strong for a render as the key light is in the viewport.</li><li>Faster simulation at high resolution, with the same results.</li><li>Heat Glow renders, Inner Glow works in EEVEE, and ten explosions glow through their own smoke.</li></ul>
+<h4 id="v1-10-0">1.10.0</h4>
+<ul><li><strong>Inner Glow</strong>: heat lights the smoke from inside, so a fireball glows through its own soot.</li><li><strong>Sharpness</strong> and <strong>Limiter</strong> for MacCormack advection.</li><li><strong>Cinematic Blast</strong> preset, 169 in all.</li><li>Motion blur for smoke in Cycles.</li><li><strong>Gaussian splat</strong> export (experimental).</li></ul>
+<h4 id="v1-9-1">1.9.1</h4>
+<ul><li>A new effect no longer takes over an old bake of the same name.</li><li>The domain frame hides in Rendered and Material Preview.</li></ul>
+<h4 id="v1-9-0">1.9.0</h4>
+<ul><li><strong>Particles</strong>: sparks, embers, ash and debris that ride the simulation, up to four per effect, with <strong>Trail</strong>.</li><li>8 new presets (168) and the Particles node (34 nodes).</li></ul>
+<h4 id="v1-8-0">1.8.0</h4>
+<ul><li><strong>Colored smoke</strong> per emitter, <strong>Volume Filters</strong> and <strong>Scene Lights</strong>.</li><li>10 new presets (160).</li><li>Baked playback matches the live preview in size and position.</li></ul>
+<h4 id="v1-7-0">1.7.0</h4>
+<ul><li>Shape chains: Shape Blend, Shape Modifier, Noise Shape, Shape Transform and five new primitives.</li><li>Line Force, Vector Field (.fga files) and Eddies.</li><li>Flame and smoke color ramps, Emission Mask and Transmitted Light; sprite Remap; VDB Frame Step.</li><li>14 new presets (150).</li></ul>
+<h4 id="v1-6-0">1.6.0</h4>
+<ul><li><strong>Sprite export</strong> with 16 passes, seamless loops and Auto Fit.</li><li><strong>Follow Domain</strong> and Fit Domain To Path, with the Falling Wreck preset.</li><li>Four modulator nodes; emitter Sweep Path, Pulse and Add Clamped; solver Freeze; VDB export options.</li></ul>
+<h4 id="v1-5-0">1.5.0</h4>
+<ul><li>67 new presets (135), with the new Liquids category.</li></ul>
+<h4 id="v1-4-0">1.4.0</h4>
+<ul><li>Presets start by themselves; a click swaps the effect, Shift+click keeps both.</li><li>Delete with undo, the effect menu, the node workspace, Quick Controls, the icon set, the Export and Info tabs.</li></ul>
+<h4 id="v1-3-0">1.3.0</h4>
+<ul><li>Baked playback, the sidebar with every setting, the animated preset gallery, Emit From Object and Quick Effects, quality buttons, bake progress, and memory checks before simulating, baking and playing.</li></ul>
+<h4 id="v1-0-0-to-1-2-0">1.0.0 to 1.2.0</h4>
+<ul><li>GPU and CPU solvers, the node system and OpenVDB baking; Edge Fade at open domain sides; 68 presets in six categories.</li></ul>
+</main>
+</div>
+<footer><span>Combust GPU · Blender Procedural</span><span><a href="index.html">Product page</a> · <a href="#top">Top</a></span></footer>
+<script>
+  (function () {
+    var r = window.COMBUST_RELEASE || {};
+    [].forEach.call(document.querySelectorAll("[data-release]"), function (el) { el.textContent = r[el.getAttribute("data-release")] || ""; });
+  })();
+  if (window.self !== window.top) document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a");
+    if (a && (a.getAttribute("href") || "").charAt(0) !== "#") { a.target = "_blank"; a.rel = "noopener"; }
+  });
+</script>
+</body>
+</html>
