@@ -168,16 +168,14 @@
   .step h3 { margin: 1.15rem 0 .5rem; font-size: 1.28rem; }
   .step p { font-size: .88rem; line-height: 1.58; }
 
-  /* looks */
-  .looks { display: grid; grid-template-columns: repeat(6, 1fr); gap: .55rem; margin-top: 1rem; }
-  .look .im { position: relative; aspect-ratio: 480 / 862; border-radius: .4rem; overflow: hidden; border: var(--hair) solid var(--line);
-              background: #2a2a2a; }
-  .look .im img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
-  .look:hover .im img { transform: scale(1.05); }
-  .look h3 { margin-top: .75rem; font-size: .9rem; letter-spacing: .12em; }
-  .look p { font-size: .68rem; line-height: 1.45; color: var(--dim); margin-top: .3rem; }
+  /* looks: the list between the looks:start and looks:end marks is written by build_listing.mjs */
   .looks-h { display: flex; justify-content: space-between; align-items: baseline; margin-top: 2.2rem; }
   .looks-h span { font: 600 .62rem/1 var(--display); letter-spacing: .22em; text-transform: uppercase; color: var(--dim); }
+  .lk { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 1.4rem; margin-top: .9rem; }
+  .lki { padding: .95rem 0 1.05rem; box-shadow: inset 0 1px 0 var(--line); }
+  .lki i { font: 700 .6rem/1 var(--display); font-style: normal; letter-spacing: .2em; color: var(--ember); }
+  .lki b { display: block; margin-top: .5rem; font: 700 1.08rem/1 var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--bone); }
+  .lki p { margin-top: .42rem; font-size: .74rem; line-height: 1.5; }
 
   /* preset categories */
   .cats { display: grid; grid-template-columns: repeat(12, 1fr); gap: .8rem; margin-top: 2.4rem; }
@@ -445,8 +443,8 @@
     <h2>Simulate and tweak<br><em>while it plays.</em></h2>
     <p class="lead">Pick a preset and it starts at once, framed in your view. Combust runs the simulation on your GPU as the timeline plays and draws it in the 3D viewport, so a change to the rise, the flames, the wind or the look shows while it plays. When you like it, bake it.</p>
     <div class="media r1610 wide-media">
-      <video data-src="media/ui_gallery.mp4" poster="images/ui_gallery_poster.jpg" muted loop playsinline preload="none" aria-label="Four presets clicked in the gallery, the viewport switching to each effect live"></video>
-      <span class="cap"><span class="dot"></span>Blender 5.2 · four gallery clicks, each effect simulating live</span>
+      <video data-src="media/ui_pick.mp4" poster="images/ui_pick_poster.jpg" muted loop playsinline preload="none" aria-label="Wall Of Fire clicked in the gallery at Ultra quality, simulating live in the viewport"></video>
+      <span class="cap"><span class="dot"></span>Gallery · Wall Of Fire clicked at Ultra, simulating live</span>
     </div>
     <div class="points">
       <div class="pt"><div class="ic"><svg><use href="#i-eye"/></svg></div><h3>Hover to preview</h3><p>Every gallery tile plays its animation under the mouse. Click once, and the domain, emitter and settings are ready.</p></div>
@@ -479,21 +477,23 @@
     <div class="kick"><i>02</i>Look presets</div>
     <h2>One click<br><em>restyles any effect.</em></h2>
     <p class="lead">Look Presets is the first panel of the Look tab. Each button lights and draws the active effect in a ready style: shadows, key light, flame color, glow and sharpening. What makes the effect stays as it is, so you can try every look on a fire, an explosion or a column of smoke, and go back with <kbd>Ctrl Z</kbd>.</p>
-    <!-- The Look Presets clip: hidden until its file is in data-src and its poster in data-poster (then measure the
-         page height again: it grows by this block). -->
-    <div class="media r1610 wide-media" data-slot hidden>
-      <video data-src="" data-poster="" muted loop playsinline preload="none" aria-label="A fire while the buttons of the Look Presets panel are clicked in turn"></video>
-      <span class="cap"><span class="dot"></span>Look Presets panel · the looks clicked in turn while it plays</span>
+    <div class="media r1610 wide-media">
+      <video data-src="media/ui_looks.mp4" poster="images/ui_looks_poster.jpg" muted loop playsinline preload="none" aria-label="One held Wall Of Fire frame while the buttons of the Look Presets panel are clicked in turn"></video>
+      <span class="cap"><span class="dot"></span>Look Presets panel · one held Wall Of Fire frame at Ultra, the looks clicked in turn</span>
     </div>
-    <div class="looks-h"><h3>The same fire, six looks</h3><span>Quick Effects fire with Embers · frame 101 · viewport</span></div>
-    <div class="looks">
-      <div class="look"><div class="im"><img src="images/look_night.jpg" alt="The fire on the Night look: dark smoke lit by its own flames" loading="lazy"></div><h3>Night</h3><p>Dark smoke lit mostly by its own fire.</p></div>
-      <div class="look"><div class="im"><img src="images/look_combust.jpg" alt="The fire on the Combust look: crisp, self-shadowed billows over a golden flame" loading="lazy"></div><h3>Combust</h3><p>Crisp, deeply self-shadowed billows over a golden flame.</p></div>
-      <div class="look"><div class="im"><img src="images/look_daylight.jpg" alt="The fire on the Daylight look: bright, shaded smoke under a side sun" loading="lazy"></div><h3>Daylight</h3><p>A strong sun from the side: bright, shaded smoke.</p></div>
-      <div class="look"><div class="im"><img src="images/look_cinematic.jpg" alt="The fire on the Cinematic look: a hot core and an orange body" loading="lazy"></div><h3>Cinematic</h3><p>A hot core, an orange body, heat glowing through the smoke.</p></div>
-      <div class="look"><div class="im"><img src="images/look_soft.jpg" alt="The fire on the Soft look: soft light through the smoke" loading="lazy"></div><h3>Soft</h3><p>Soft light through the smoke and a touch of blur.</p></div>
-      <div class="look"><div class="im"><img src="images/look_toon.jpg" alt="The fire on the Toon look: flat color bands with a red rim" loading="lazy"></div><h3>Toon</h3><p>Flat color bands with a red rim, hard-shadowed smoke.</p></div>
+    <!-- looks:start -->
+    <div class="looks-h"><h3>In the Look Presets panel</h3><span>Each button's tooltip, from the add-on</span></div>
+    <div class="lk">
+      <div class="lki"><i>01</i><b>Night</b><p>Dark smoke lit mostly by its own fire.</p></div>
+      <div class="lki"><i>02</i><b>Inferno</b><p>Fireballs burning yellow-white on their tops and dark red in their folds, in grey-brown smoke.</p></div>
+      <div class="lki"><i>03</i><b>Combust</b><p>Crisp, deeply self-shadowed billows over a golden flame.</p></div>
+      <div class="lki"><i>04</i><b>Soft</b><p>Soft light through the smoke, a touch of blur.</p></div>
+      <div class="lki"><i>05</i><b>Daylight</b><p>Strong sun from the side: bright, shaded smoke over the flame.</p></div>
+      <div class="lki"><i>06</i><b>Cinematic</b><p>Hot core, orange body, heat glowing through the smoke.</p></div>
+      <div class="lki"><i>07</i><b>Toon</b><p>Stylized: flat color bands with a red rim, hard-shadowed smoke.</p></div>
+      <div class="lki"><i>08</i><b>Blast</b><p>Fireballs in heavy, crisp smoke: pale grey-brown where it has cooled, dark brown where it is hot.</p></div>
     </div>
+    <!-- looks:end -->
     <p class="note">Every preset starts on the look that suits it best, and its gallery preview shows that look. Inferno, the look most explosions start on, is the one on the Missile Strike in the preset library below.</p>
   </section>
 
@@ -503,11 +503,11 @@
     <p class="lead">Every preset sizes its own domain, resolution and frame range, so the effect stays inside its box. Click once and it plays, framed in your view; click another and it takes its place. <strong>Delete</strong> removes an effect and leaves your own objects alone.</p>
     <div class="cats">
       <article class="cc">
-        <div class="media"><video data-src="media/fire.mp4" poster="images/fire_poster.jpg" muted loop playsinline preload="none" aria-label="The Campfire preset"></video><span class="cap">Campfire · Combust look</span></div>
+        <div class="media"><video data-src="media/fire.mp4" poster="images/fire_poster.jpg" muted loop playsinline preload="none" aria-label="The Wildfire preset at Ultra quality"></video><span class="cap">Wildfire · Combust look · Ultra</span></div>
         <div class="meta"><div class="ch"><b>34</b><h3>Fire</h3></div><p>Campfire, candle, torch, fireplace, wildfire, wall of fire, Molotov cocktail, burning tree and more.</p></div>
       </article>
       <article class="cc">
-        <div class="media"><video data-src="" poster="images/explosions_poster.jpg" muted loop playsinline preload="none" aria-label="The Missile Strike preset at Ultra quality"></video><span class="cap">Missile Strike · Inferno look · Ultra</span></div>
+        <div class="media"><video data-src="media/explosions.mp4" poster="images/explosions_poster.jpg" muted loop playsinline preload="none" aria-label="The Missile Strike preset at Ultra quality"></video><span class="cap">Missile Strike · Inferno look · Ultra</span></div>
         <div class="meta"><div class="ch"><b>38</b><h3>Explosions</h3></div><p>Grenade, C4, TNT, artillery and missile strikes, napalm, mushroom cloud, building implosion and more.</p></div>
       </article>
       <article class="cc">
@@ -536,7 +536,7 @@
       <div class="mq" aria-hidden="true"><div class="mq-t"><span>Campfire</span><span>Torch</span><span>Bonfire</span><span>Windy Fire</span><span>Candle</span><span>Match</span><span>Brazier</span><span>Fire Plume</span><span>Fuel Fire</span><span>Vehicle Fire</span><span>Aircraft Fire</span><span>House Fire</span><span>Indoor Fire</span><span>Wildfire</span><span>Debris Fire</span><span>Fire Ring</span><span>Fire Burst</span><span>Fire Shockwave</span><span>Gas Burner</span><span>Fireplace</span><span>Lighter</span><span>Barrel Fire</span><span>Wall Of Fire</span><span>Road Flare</span><span>Molotov Cocktail</span><span>Burning Tree</span><span>Falling Wreck</span><span>Burning Shell</span><span>Fading Fire Wall</span><span>Flame Rail</span><span>Burn Off</span><span>Cutaway Fire</span><span>Ember Fire</span><span>Grinder Sparks</span><span>Fireball</span><span>Explosion</span><span>Mushroom Cloud</span><span>Grenade</span><span>C4</span><span>Semtex</span><span>TNT</span><span>Gunpowder</span><span>Nitroglycerine</span><span>Anti-Personnel Mine</span><span>Anti-Tank Mine</span><span>Artillery Strike</span><span>Missile Strike</span><span>Tank Explosion</span><span>Munitions Cook-Off</span><span>Hollywood Explosion</span><span>Mid-Air Explosion</span><span>Gasoline Explosion</span><span>Grease Fireball</span><span>Jet Fuel Explosion</span><span>House Explosion</span><span>Plane Explosion</span><span>Industrial Explosion</span><span>Nuclear Blast (Earth)</span><span>Nuclear Blast (Water)</span><span>Building Implosion</span><span>Dynamite</span><span>Car Bomb</span><span>Napalm Strike</span><span>Fuel Tank Blast</span><span>Oil Barrel</span><span>Grain Dust Explosion</span><span>Pyroclastic Flow</span><span>Carved Blast</span><span>Pixel Blast</span><span>Debris Blast</span><span>Firework Shell</span><span>Cinematic Blast</span><span>Cumulus Cloud</span><span>Cumulonimbus</span><span>Cirrus Cloud</span><span>Aircraft Contrail</span><span>Stratus Layer</span><span>Fog Bank</span><span>Storm Front</span><span>Sea Of Clouds</span><span>Eroded Cloud</span><span>Crisp Cumulus</span><span>Billow Fog</span><span>Lit Thunderhead</span><span>Campfire</span><span>Torch</span><span>Bonfire</span><span>Windy Fire</span><span>Candle</span><span>Match</span><span>Brazier</span><span>Fire Plume</span><span>Fuel Fire</span><span>Vehicle Fire</span><span>Aircraft Fire</span><span>House Fire</span><span>Indoor Fire</span><span>Wildfire</span><span>Debris Fire</span><span>Fire Ring</span><span>Fire Burst</span><span>Fire Shockwave</span><span>Gas Burner</span><span>Fireplace</span><span>Lighter</span><span>Barrel Fire</span><span>Wall Of Fire</span><span>Road Flare</span><span>Molotov Cocktail</span><span>Burning Tree</span><span>Falling Wreck</span><span>Burning Shell</span><span>Fading Fire Wall</span><span>Flame Rail</span><span>Burn Off</span><span>Cutaway Fire</span><span>Ember Fire</span><span>Grinder Sparks</span><span>Fireball</span><span>Explosion</span><span>Mushroom Cloud</span><span>Grenade</span><span>C4</span><span>Semtex</span><span>TNT</span><span>Gunpowder</span><span>Nitroglycerine</span><span>Anti-Personnel Mine</span><span>Anti-Tank Mine</span><span>Artillery Strike</span><span>Missile Strike</span><span>Tank Explosion</span><span>Munitions Cook-Off</span><span>Hollywood Explosion</span><span>Mid-Air Explosion</span><span>Gasoline Explosion</span><span>Grease Fireball</span><span>Jet Fuel Explosion</span><span>House Explosion</span><span>Plane Explosion</span><span>Industrial Explosion</span><span>Nuclear Blast (Earth)</span><span>Nuclear Blast (Water)</span><span>Building Implosion</span><span>Dynamite</span><span>Car Bomb</span><span>Napalm Strike</span><span>Fuel Tank Blast</span><span>Oil Barrel</span><span>Grain Dust Explosion</span><span>Pyroclastic Flow</span><span>Carved Blast</span><span>Pixel Blast</span><span>Debris Blast</span><span>Firework Shell</span><span>Cinematic Blast</span><span>Cumulus Cloud</span><span>Cumulonimbus</span><span>Cirrus Cloud</span><span>Aircraft Contrail</span><span>Stratus Layer</span><span>Fog Bank</span><span>Storm Front</span><span>Sea Of Clouds</span><span>Eroded Cloud</span><span>Crisp Cumulus</span><span>Billow Fog</span><span>Lit Thunderhead</span></div></div>
       <div class="mq rev" aria-hidden="true"><div class="mq-t"><span>Smoke Column</span><span>Black Smoke</span><span>Steam</span><span>Smoke Grenade</span><span>Dust Impact</span><span>Industrial Chimney</span><span>Smoke Plume</span><span>Cigarette Smoke</span><span>Ground Fog</span><span>Dust Shockwave</span><span>Incense</span><span>Steam Vent</span><span>Exhaust Fumes</span><span>Volcano Ash Plume</span><span>Sandstorm</span><span>Colored Smoke</span><span>Fog Machine</span><span>Dry Ice Fog</span><span>Snow Avalanche</span><span>Clear Bubble</span><span>Steam Pipe</span><span>Guided Smoke</span><span>Churning Plume</span><span>Toxic Smog</span><span>Mixing Smoke</span><span>Stage Beams</span><span>Studio Smoke</span><span>Ash Fall</span><span>Flamethrower</span><span>Rocket Engine</span><span>Tornado</span><span>Dust Devil</span><span>Jet Engine</span><span>Afterburner</span><span>Fire Tornado</span><span>Waterspout</span><span>Steam Jet</span><span>Streak Jet</span><span>Meteor</span><span>Ember Tornado</span><span>Blue Fire</span><span>Green Fire</span><span>Purple Fire</span><span>Magic Portal</span><span>Energy Blast</span><span>Poison Cloud</span><span>Cyan Fire</span><span>Pink Fire</span><span>Golden Fire</span><span>Soul Flame</span><span>Dark Energy</span><span>Frost Breath</span><span>Plasma Burst</span><span>Toxic Blast</span><span>Morphing Orb</span><span>Spiral Flame</span><span>Frost Fire</span><span>Fairy Dust</span><span>Ink Drop</span><span>Blue Ink</span><span>Blood In Water</span><span>Milk In Water</span><span>Green Dye</span><span>Ink Stream</span><span>Water Pour</span><span>Tap Water</span><span>Waterfall</span><span>Fountain</span><span>Geyser</span><span>Water Jet</span><span>Water Splash</span><span>Dam Break</span><span>Wave Surge</span><span>Honey Pour</span><span>Oil Pour</span><span>Paint Pour</span><span>Milk Pour</span><span>Chocolate Pour</span><span>Slime</span><span>Mud Flow</span><span>Lava Flow</span><span>Lava Pour</span><span>Lava Fountain</span><span>Molten Metal</span><span>Paint Swirl</span><span>Smoke Column</span><span>Black Smoke</span><span>Steam</span><span>Smoke Grenade</span><span>Dust Impact</span><span>Industrial Chimney</span><span>Smoke Plume</span><span>Cigarette Smoke</span><span>Ground Fog</span><span>Dust Shockwave</span><span>Incense</span><span>Steam Vent</span><span>Exhaust Fumes</span><span>Volcano Ash Plume</span><span>Sandstorm</span><span>Colored Smoke</span><span>Fog Machine</span><span>Dry Ice Fog</span><span>Snow Avalanche</span><span>Clear Bubble</span><span>Steam Pipe</span><span>Guided Smoke</span><span>Churning Plume</span><span>Toxic Smog</span><span>Mixing Smoke</span><span>Stage Beams</span><span>Studio Smoke</span><span>Ash Fall</span><span>Flamethrower</span><span>Rocket Engine</span><span>Tornado</span><span>Dust Devil</span><span>Jet Engine</span><span>Afterburner</span><span>Fire Tornado</span><span>Waterspout</span><span>Steam Jet</span><span>Streak Jet</span><span>Meteor</span><span>Ember Tornado</span><span>Blue Fire</span><span>Green Fire</span><span>Purple Fire</span><span>Magic Portal</span><span>Energy Blast</span><span>Poison Cloud</span><span>Cyan Fire</span><span>Pink Fire</span><span>Golden Fire</span><span>Soul Flame</span><span>Dark Energy</span><span>Frost Breath</span><span>Plasma Burst</span><span>Toxic Blast</span><span>Morphing Orb</span><span>Spiral Flame</span><span>Frost Fire</span><span>Fairy Dust</span><span>Ink Drop</span><span>Blue Ink</span><span>Blood In Water</span><span>Milk In Water</span><span>Green Dye</span><span>Ink Stream</span><span>Water Pour</span><span>Tap Water</span><span>Waterfall</span><span>Fountain</span><span>Geyser</span><span>Water Jet</span><span>Water Splash</span><span>Dam Break</span><span>Wave Surge</span><span>Honey Pour</span><span>Oil Pour</span><span>Paint Pour</span><span>Milk Pour</span><span>Chocolate Pour</span><span>Slime</span><span>Mud Flow</span><span>Lava Flow</span><span>Lava Pour</span><span>Lava Fountain</span><span>Molten Metal</span><span>Paint Swirl</span></div></div>
     </div>
-    <p class="note">Every loop and still on this page is the add-on drawing in Blender's own viewport. Ultra marks presets at the Ultra quality setting; the Wall Of Fire at the top runs at a Time Scale of 0.5, for slow motion.</p>
+    <p class="note">Every loop and still on this page is the add-on drawing in Blender's own viewport. Ultra marks presets at the Ultra quality setting; several loops run at a Time Scale of 0.2 to 0.5, for slow motion.</p>
   </section>
 
   <!-- The film section stays hidden while data-yt is empty; a YouTube video id there shows it (then measure the page
@@ -592,7 +592,7 @@
         <div class="meta"><div class="k">Colored smoke</div><h3>Colors that mix as they flow</h3><p>Give each emitter its own smoke color and watch the colors mix where the smoke meets. A bake keeps the colors and brings them to the Volume's material.</p></div>
       </article>
       <article class="fc">
-        <div class="media"><video data-src="" poster="images/quick_poster.jpg" muted loop playsinline preload="none" aria-label="The House Fire preset at Ultra quality"></video><span class="cap">House Fire · Combust look · Ultra</span></div>
+        <div class="media"><video data-src="media/quick.mp4" poster="images/quick_poster.jpg" muted loop playsinline preload="none" aria-label="A text object, the word COMBUST, set on fire with Object, Quick Effects, Combust Fire"></video><span class="cap">Combust Fire on a text object · Quick Effects</span></div>
         <div class="meta"><div class="k">Quick Effects</div><h3>Set your own objects on fire</h3><p>Select any mesh, curve or text object and choose <strong>Object › Quick Effects › Combust Fire</strong>. The domain is sized to the object and its animation, and moving objects push the smoke.</p></div>
       </article>
       <article class="fc">
@@ -651,14 +651,14 @@
       <div>
         <p class="lead">Render any effect, simulated or baked, to flipbook sheets or image sequences in PNG, TGA, EXR or layered EXR. Pick from 16 passes, make the loop seamless, then drop the sheet on a plane and watch it play on the timeline.</p>
         <div class="chips">
-          <span class="chip hot">Beauty</span><span class="chip">Smoke</span><span class="chip">Emissive</span><span class="chip">Scatter</span><span class="chip">Direct</span><span class="chip">Ambient</span><span class="chip">Albedo</span><span class="chip">Alpha</span><span class="chip">Depth</span><span class="chip">Motion</span><span class="chip">Six-Way</span><span class="chip">Normal From Six-Way</span><span class="chip">Normal Gradient</span><span class="chip">Smoke Mask</span><span class="chip">Flame Mask</span><span class="chip">Temperature Mask</span>
+          <span class="chip hot">Full Image</span><span class="chip">Smoke</span><span class="chip">Flames</span><span class="chip">Fire Light</span><span class="chip">Key Light</span><span class="chip">Sky Light</span><span class="chip">Smoke Color</span><span class="chip">Alpha</span><span class="chip">Depth</span><span class="chip">Motion Vectors</span><span class="chip">Six-Way Lightmaps</span><span class="chip">Normal From Six-Way</span><span class="chip">Normal From Density</span><span class="chip">Smoke Mask</span><span class="chip">Flame Mask</span><span class="chip">Heat Mask</span>
         </div>
         <p class="note">Finish adds bloom, vignette, pixelate and posterize, and Remap recolors with a ramp or a palette. The sheets have not been imported into Unity or Unreal yet, so treat their engine layouts as untested.</p>
       </div>
     </div>
     <div class="passes">
-      <img src="images/sprite_passes.jpg" alt="One frame of the Explosion sprite sheet in eight passes" loading="lazy">
-      <div class="passes-l"><span>Beauty</span><span>Emissive</span><span>Smoke</span><span>Alpha</span><span>Depth</span><span>Motion</span><span>Normal (six-way)</span><span>Temperature mask</span></div>
+      <img src="images/sprite_passes.jpg" alt="One frame of the Explosion sprite sheet in eight passes: Full Image, Flames, Smoke, Alpha, Depth, Motion Vectors, Normal From Six-Way and Heat Mask" loading="lazy">
+      <div class="passes-l"><span>Full Image</span><span>Flames</span><span>Smoke</span><span>Alpha</span><span>Depth</span><span>Motion Vectors</span><span>Normal From Six-Way</span><span>Heat Mask</span></div>
     </div>
   </section>
 
